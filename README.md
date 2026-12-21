@@ -2,8 +2,8 @@
 
 # Stream for Bases
 
-**An editable, local-first card stream for [Obsidian Bases](https://help.obsidian.md/bases).**  
-Built for daily streams, fleeting notes, visual journals, and logs — with rendered photos, native grouping, and Smart Titles that need **zero AI**.
+**An editable, local-first note stream for [Obsidian Bases](https://help.obsidian.md/bases).**  
+Not another cards grid — a single-column stream of full, living notes for daily logs, fleeting thoughts, and visual journals, with rendered photos, native grouping, and Smart Titles that need **zero AI**.
 
 <p>
   <a href="https://github.com/hanswug/obsidian-bases-stream/releases/latest"><img src="https://img.shields.io/github/v/release/hanswug/obsidian-bases-stream?style=flat-square&color=7c3aed&label=release" alt="Latest release" /></a>
@@ -40,10 +40,10 @@ You can also switch **Card title** anytime to `File name`, `First heading (fallb
 
 ## Highlights
 
-- **Rendered Markdown & Photos at Rest, Live Editor on Click** — Cards render with Obsidian's fast native preview (showing embedded photos, callouts, checklists, clickable wikilinks, and `#tags`) without spinning up a heavy editor per card. Click anywhere on a card to drop straight into Live Preview editing; changes save automatically on blur or `Esc`.
+- **Rendered Markdown & Photos at Rest, Live Editor on Click** — Notes render with Obsidian's fast native preview (showing embedded photos, callouts, checklists, clickable wikilinks, and `#tags`) without spinning up a heavy editor per note. Click anywhere on a note to drop straight into Live Preview editing; changes save automatically on blur or `Esc`.
 - **Native Bases Grouping, Sorting & Filtering** — Works seamlessly with Obsidian Bases's built-in **Group**, **Sort**, **Filter**, **Properties**, and **Search** toolbars, complete with collapsible hairline group sections and count pills.
-- **Compact Inline or Row Footers** — Display any Bases properties and tags below each card as an airy inline strip (`Compact inline`) or structured 2-column `Rows`, with native clickable tags, links, dates, checkboxes, and formulas.
-- **Tight Shrink-to-Fit Sizing** — Cards align flush with Daily Note prose when embedded and center cleanly at a comfortable reading width in standalone `.base` views, with zero dead blank lines around hidden frontmatter and compact empty states.
+- **Compact Inline or Row Footers** — Display any Bases properties and tags below each note as an airy inline strip (`Compact inline`) or structured 2-column `Rows`, with native clickable tags, links, dates, checkboxes, and formulas.
+- **Tight Shrink-to-Fit Sizing** — Entries align flush with Daily Note prose when embedded and center cleanly at a comfortable reading width in standalone `.base` views, with zero dead blank lines around hidden frontmatter and compact empty states.
 - **Light & Dark Native** — Built exclusively on Obsidian's semantic theme variables so it feels first-party in every theme.
 
 ---
@@ -60,7 +60,7 @@ Group your stream by any property (`mood`, `project`, `date`, formulas) into col
 
 ## Mobile Ready (iPhone & iPad)
 
-Because resting cards use Obsidian's lightweight Markdown preview instead of mounting an editor per note, **Stream for Bases** stays fast and native on iOS and iPadOS — complete with touch-accessible open buttons, rendered photos, and native iOS view configuration sheets:
+Because resting entries use Obsidian's lightweight Markdown preview instead of mounting an editor per note, **Stream for Bases** stays fast and native on iOS and iPadOS — complete with touch-accessible open buttons, rendered photos, and native iOS view configuration sheets:
 
 <p align="center">
   <img src="docs/stream-iphone-smart.jpg" alt="Stream for Bases on iPhone showing Smart Titles" width="31%" />
