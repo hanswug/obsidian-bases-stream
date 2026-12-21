@@ -51,7 +51,9 @@ function cropText(text: string, maxLength: number): string {
 export function getCachedFirstHeading(app: App, file: TFile): string | null {
   const cache = app.metadataCache.getFileCache(file);
   const firstHeading = cache?.headings?.[0]?.heading?.trim();
-  return firstHeading && firstHeading.length > 0 ? firstHeading : null;
+  if (!firstHeading) return null;
+  const cleaned = cleanMarkdownLine(firstHeading);
+  return cleaned.length > 0 ? cleaned : null;
 }
 
 /**

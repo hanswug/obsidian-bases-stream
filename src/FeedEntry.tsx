@@ -197,12 +197,27 @@ export const FeedEntry: React.FC<FeedEntryProps> = ({
   const showDateBadge =
     options.showDate &&
     !(options.titleSource === "dateCreated" && options.dateSource === "ctime");
+  const [dateVersion, setDateVersion] = useState(0);
+
+  // Keep modified timestamp fresh when editing inline
+  useEffect(() => {
+    if (!showDateBadge || options.dateSource !== "mtime") return;
+    const modifyRef = app.vault.on("modify", (file) => {
+      if (file.path === entry.file.path) {
+        setDateVersion((v) => v + 1);
+      }
+    });
+    return () => {
+      app.vault.offref(modifyRef);
+    };
+  }, [app, entry.file.path, showDateBadge, options.dateSource]);
+
   const dateText = useMemo(
     () =>
       showDateBadge
         ? formatEntryDate(entry.file, options.dateSource, options.dateFormat)
         : "",
-    [showDateBadge, entry.file, options.dateSource, options.dateFormat],
+    [showDateBadge, entry.file, options.dateSource, options.dateFormat, dateVersion],
   );
 
   const visibleProperties = useMemo(() => {
@@ -250,7 +265,11 @@ export const FeedEntry: React.FC<FeedEntryProps> = ({
           )}
           {showDateBadge && (
             <span
-              className="bases-feed-entry-date"
+              className={
+                showTitle
+                  ? "bases-feed-entry-date"
+                  : "bases-feed-entry-date is-clickable"
+              }
               onClick={!showTitle ? handleTitleClick : undefined}
               onMouseEnter={!showTitle ? handleHover : undefined}
             >
