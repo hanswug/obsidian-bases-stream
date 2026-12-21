@@ -137,6 +137,16 @@ Then copy `main.js`, `manifest.json`, and `styles.css` into `<Vault>/.obsidian/p
 
 ---
 
+## Philosophy & Under the Hood
+
+One small view that does its job well and stays out of your way:
+
+- **Zero clutter** — No ribbon icons, no extra commands, no startup vault scans, no background intervals, no AI, and no network requests. Just one native Bases view.
+- **Lightweight by default** — At rest, cards render through Obsidian's public `MarkdownRenderer` API, keeping large streams and mobile devices fast.
+- **Honest about internals** — Live inline editing mounts an on-demand `WorkspaceLeaf` (`MarkdownView`) when you click a card, then saves and detaches it automatically on blur or `Esc`. The optional **Show inline editor properties** toggle relies on Obsidian's `--metadata-display-editing` CSS variable and mounts the live editor immediately so you can edit YAML right away.
+
+---
+
 ## Credits & License
 
 MIT License. Originally forked from [edrickleong/obsidian-feed-bases](https://github.com/edrickleong/obsidian-feed-bases).
