@@ -1,12 +1,23 @@
-import { BasesEntry, BasesPropertyId } from "obsidian";
+import { BasesEntry, BasesPropertyId, Value } from "obsidian";
 
 export type TitleSource = "fileName" | "firstHeader" | "dateCreated" | "none";
 
 export type DateSource = "ctime" | "mtime";
 
+export type EditMode = "clickToEdit" | "alwaysLive";
+
+export type PropertiesLayout = "compact" | "rows";
+
 export interface PropertyColumn {
   id: BasesPropertyId;
   displayName: string;
+}
+
+export interface StreamGroup {
+  id: string;
+  key: Value | null;
+  hasKey: boolean;
+  entries: BasesEntry[];
 }
 
 export interface StreamViewOptions {
@@ -15,7 +26,9 @@ export interface StreamViewOptions {
   dateSource: DateSource;
   dateFormat: string;
   showBottomProperties: boolean;
+  propertiesLayout: PropertiesLayout;
   hideEmptyProperties: boolean;
+  editMode: EditMode;
   showInlineProperties: boolean;
 }
 

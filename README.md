@@ -1,17 +1,23 @@
 # Stream for Bases
 
-Adds an editable **Stream** view to [Obsidian Bases](https://help.obsidian.md/bases) for browsing, filtering, sorting, and editing notes inline — ideal for daily streams, fleeting notes, journals, and logs.
+Adds an editable **Stream** view to [Obsidian Bases](https://help.obsidian.md/bases) for browsing, grouping, filtering, sorting, and editing notes inline — ideal for daily streams, fleeting notes, journals, and logs.
 
 ![Stream for Bases embedded in a Daily Note](docs/stream-daily-note.png)
 
 ## Features
 
-- **Customizable card titles** — Choose between **File name**, **First heading** (with automatic fallback to a cleaned, cropped first line that updates live as you type), **Date created**, or **None**.
-- **Opt-in date & time** — Display created or modified timestamps right in the card header using any Moment.js format (e.g. `h:mm A`, `HH:mm`, `MMM D, YYYY · HH:mm`).
-- **Bottom properties & tags** — Opt-in row-by-row footer driven directly by the native Bases **Properties** toolbar, rendering clickable tags, wikilinks, URLs, checkboxes, dates, and formulas natively, with an option to hide empty properties.
-- **Full native sorting & filtering** — Preserves Obsidian Bases's built-in **Sort**, **Filter**, and **Search** toolbars (A–Z, Z–A, date created, date modified, custom properties, formulas, and multi-level sort).
-- **Shrink-to-fit vertical sizing** — Full-width single-column cards with compact empty states and embedded CodeMirror editors that grow and shrink smoothly inside Daily Notes without giant blank boxes.
-- **Live inline editing** — Click any card to edit directly in Obsidian's Live Preview editor with changes saved automatically.
+- **Fast click-to-edit (plus Always live mode)** — Renders crisp, lightweight Obsidian Markdown previews at rest (fast on large streams and mobile, with clickable links and tags), then seamlessly mounts a live CodeMirror editor on click and saves automatically on blur or `Esc`.
+- **Customizable card titles without duplication** — Choose **File name**, **First heading** (with automatic fallback to a cleaned, cropped first line that updates live as you edit, while hiding the duplicate leading heading at rest), **Date created**, or **None** (with a subtle hover-only `↗` open-note button).
+- **Opt-in date & time** — Display created or live-updating modified timestamps flush-aligned in the card header with any Moment.js format (e.g. `h:mm A`, `HH:mm`, `MMM D, YYYY · HH:mm`).
+- **Bottom properties & tags** — Opt-in footer driven directly by the native Bases **Properties** toolbar, available in **Compact inline** or structured **Rows** layouts, rendering clickable tags, wikilinks, URLs, checkboxes, dates, and formulas natively.
+- **Full native Bases Sort, Filter & Group** — Preserves Obsidian Bases's built-in **Sort**, **Filter**, **Search**, and **Group** toolbars, complete with collapsible group sections and entry count pills.
+- **Tight shrink-to-fit vertical sizing** — Cards align flush with Daily Note prose when embedded (and center comfortably when opened standalone), with compact empty states and zero dead blank lines around hidden frontmatter.
+
+## Native Grouping & Light/Dark Support
+
+Use the native Bases **Group** toolbar to organize your stream into collapsible sections (shown here in Light mode grouped by `mood`):
+
+![Stream for Bases grouped by property in Light mode](docs/stream-grouped.png)
 
 ## View Options
 
@@ -25,8 +31,10 @@ Open the view selector in any Base toolbar and click the chevron next to your St
 | **Show date & time** | Display a timestamp badge in the card header | Off |
 | **Date source** | `Date created` (`ctime`) or `Date modified` (`mtime`) | `Date created` |
 | **Date & time format** | Moment.js format string (e.g. `h:mm A`, `MMM D, YYYY · HH:mm`) | `MMM D, YYYY · HH:mm` |
-| **Show properties & tags at bottom** | Render selected Bases properties and tags as rows below each card | Off |
+| **Show properties & tags at bottom** | Render selected Bases properties and tags below each card | Off |
+| **Properties layout** | `Compact inline` metadata strip or 2-column `Rows` | `Compact inline` |
 | **Hide empty properties** | Omit empty property rows from the bottom footer | On |
+| **Editing mode** | `Click to edit` (lightweight preview → live editor on click) or `Always live` | `Click to edit` |
 | **Show inline editor properties** | Show Obsidian's native YAML properties block inside each card's editor | Off |
 
 ## Example: Embedded in a Daily Note
@@ -45,7 +53,9 @@ views:
     dateSource: ctime
     dateFormat: "h:mm A"
     showBottomProperties: true
+    propertiesLayout: compact
     hideEmptyProperties: true
+    editMode: clickToEdit
     order:
       - mood
       - project

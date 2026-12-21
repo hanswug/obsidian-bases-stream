@@ -1,10 +1,20 @@
-/* Stream View Styles */
+/* ==========================================================================
+   Stream for Bases — Refined Obsidian-Native Card Stream
+   ========================================================================== */
+
 .bases-feed-container {
-  padding: 12px 16px;
+  padding: 16px 20px;
   width: 100%;
   height: auto;
   min-height: 0;
   box-sizing: border-box;
+  outline: none;
+}
+
+/* Embedded in Daily Notes / Markdown: align cards flush with surrounding prose */
+.bases-embed .bases-feed-container,
+.block-language-base .bases-feed-container {
+  padding: 8px 0 4px 0;
 }
 
 .bases-feed-container.is-loading {
@@ -19,11 +29,17 @@
   min-height: 0;
 }
 
-/* Non-virtualized compact list (used for embedded views & small lists) */
+/* Comfortable reading measure when opened as a standalone .base file */
+.bases-feed.is-standalone {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+/* Non-virtualized compact list (embedded views & small lists) */
 .bases-feed-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
 }
 
@@ -33,81 +49,220 @@
   width: 100%;
 }
 
-/* Virtualized item row positioned within the container */
 .bases-feed-virtual-item {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  padding-bottom: 12px;
+  padding-bottom: 10px;
   box-sizing: border-box;
 }
 
-/* Compact empty state — shrinks to fit vertically, spans full width */
+/* --------------------------------------------------------------------------
+   Grouped Sections (Native Bases Group toolbar)
+   -------------------------------------------------------------------------- */
+
+.bases-feed-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.bases-feed-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.bases-feed-group-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: auto !important;
+  padding: 4px 2px 7px 2px !important;
+  margin: 0;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--background-modifier-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: color 120ms ease;
+}
+
+.bases-feed-group-header:hover {
+  background: transparent !important;
+  color: var(--text-normal);
+}
+
+.bases-feed-group-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  color: var(--text-faint);
+  transition: transform 140ms ease, color 120ms ease;
+}
+
+.bases-feed-group-chevron svg {
+  width: 14px;
+  height: 14px;
+}
+
+.bases-feed-group.is-collapsed .bases-feed-group-chevron {
+  transform: rotate(-90deg);
+}
+
+.bases-feed-group-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: inherit;
+}
+
+.bases-feed-group-empty-label {
+  color: var(--text-faint);
+  font-style: italic;
+  font-weight: 500;
+}
+
+.bases-feed-group-count {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background-color: var(--background-modifier-hover);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   Empty State — compact vertical shrink-to-fit
+   -------------------------------------------------------------------------- */
+
 .bases-feed-empty {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: 16px 12px;
+  padding: 16px 14px;
   min-height: 0;
-  color: var(--text-muted);
+  border: 1px dashed var(--background-modifier-border);
+  border-radius: 10px;
+  color: var(--text-faint);
   font-size: var(--font-ui-small);
 }
 
-/* Entry Card — full width horizontally, shrinks tightly vertically */
+/* --------------------------------------------------------------------------
+   Entry Card — full width, crisp elevation, active editing accent
+   -------------------------------------------------------------------------- */
+
 .bases-feed-entry {
+  position: relative;
   width: 100%;
   box-sizing: border-box;
   background-color: var(--background-primary);
   border: 1px solid var(--background-modifier-border);
-  border-radius: 8px;
-  padding: 16px 20px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  padding: 14px 18px;
   height: auto;
   min-height: 0;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
 }
 
 @media (hover: hover) {
   .bases-feed-entry:hover {
     border-color: var(--background-modifier-border-hover);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   }
 }
 
-/* Header (Title + Optional Date/Time) */
+.bases-feed-entry.is-editing,
+.bases-feed-entry:focus-within {
+  border-color: color-mix(
+    in srgb,
+    var(--interactive-accent) 65%,
+    var(--background-modifier-border)
+  );
+  box-shadow: 0 0 0 1px
+    color-mix(in srgb, var(--interactive-accent) 22%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   Card Header (Title + Timestamp + Hover Open Action)
+   -------------------------------------------------------------------------- */
+
 .bases-feed-entry-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
+}
+
+.bases-feed-entry-header.is-date-only {
+  align-items: center;
+  margin-bottom: 6px;
 }
 
 .bases-feed-entry-title {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: var(--font-ui-large);
+  font-size: calc(var(--font-text-size) * 1.03);
   font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--text-normal);
   text-decoration: none;
   cursor: pointer;
-  line-height: 1.3;
+  line-height: 1.35;
   word-break: break-word;
+  transition: color 120ms ease;
 }
 
 .bases-feed-entry-title:hover {
   color: var(--interactive-accent);
+  text-decoration: none;
+}
+
+.bases-feed-entry-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.bases-feed-entry-header.is-date-only .bases-feed-entry-meta {
+  width: 100%;
+  justify-content: space-between;
+  padding-top: 0;
 }
 
 .bases-feed-entry-date {
   font-size: var(--font-ui-smaller);
-  color: var(--text-muted);
+  color: var(--text-faint);
   white-space: nowrap;
   flex-shrink: 0;
   line-height: 1.3;
-  padding-top: 3px;
   font-variant-numeric: tabular-nums;
+  transition: color 120ms ease;
+}
+
+.bases-feed-entry:hover .bases-feed-entry-date {
+  color: var(--text-muted);
 }
 
 .bases-feed-entry-date.is-clickable {
@@ -118,14 +273,119 @@
   color: var(--interactive-accent);
 }
 
-/* Editor Content — shrink tightly to fit note content vertically */
+/* Subtle hover-only Open Note button */
+.bases-feed-open-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin: -3px 0;
+  border-radius: 5px;
+  color: var(--text-faint);
+  opacity: 0;
+  transition:
+    opacity 120ms ease,
+    color 120ms ease,
+    background-color 120ms ease;
+}
+
+.bases-feed-open-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.bases-feed-open-btn.is-floating {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  margin: 0;
+  z-index: 2;
+}
+
+.bases-feed-entry:hover .bases-feed-open-btn,
+.bases-feed-entry:focus-within .bases-feed-open-btn,
+.bases-feed-open-btn:focus-visible {
+  opacity: 1;
+}
+
+.bases-feed-open-btn:hover {
+  color: var(--text-normal);
+  background-color: var(--background-modifier-hover);
+}
+
+/* Always visible on touch devices where hover is unavailable */
+@media (hover: none) {
+  .bases-feed-open-btn {
+    opacity: 0.7;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Card Body — Preview & Live Editor (Zero dead whitespace, tight shrink-to-fit)
+   -------------------------------------------------------------------------- */
+
 .bases-feed-entry-content {
   color: var(--text-normal);
-  font-size: var(--font-ui-medium);
+  font-family: var(--font-text);
+  font-size: var(--font-text-size);
   line-height: 1.6;
   min-height: 0;
 }
 
+/* Lightweight Click-to-Edit Markdown Preview */
+.bases-feed-entry-preview {
+  cursor: text;
+  min-height: 22px;
+}
+
+.bases-feed-preview-body.is-hidden {
+  display: none;
+}
+
+.bases-feed-preview-body > :first-child {
+  margin-top: 0 !important;
+}
+
+.bases-feed-preview-body > :last-child {
+  margin-bottom: 0 !important;
+}
+
+.bases-feed-preview-body p {
+  margin-block: 0.55em;
+}
+
+.bases-feed-preview-body h1,
+.bases-feed-preview-body h2,
+.bases-feed-preview-body h3,
+.bases-feed-preview-body h4 {
+  margin-top: 0.7em;
+  margin-bottom: 0.35em;
+}
+
+.bases-feed-preview-body ul,
+.bases-feed-preview-body ol {
+  margin-block: 0.45em;
+}
+
+.bases-feed-preview-body blockquote {
+  margin-block: 0.5em;
+}
+
+.bases-feed-preview-body pre {
+  margin-block: 0.55em;
+}
+
+.bases-feed-empty-note-placeholder {
+  color: var(--text-faint);
+  font-size: var(--font-ui-small);
+  font-style: italic;
+  line-height: 1.5;
+  user-select: none;
+}
+
+/* Embedded Live CodeMirror Editor */
 .bases-feed-entry-editor {
   min-height: 0;
   height: auto;
@@ -168,6 +428,18 @@
   min-height: 0 !important;
 }
 
+/* In Always Live mode, collapse dead leading/trailing blank lines at rest */
+.bases-feed-entry:not(:focus-within)
+  .bases-feed-entry-editor
+  .cm-content
+  > .cm-line:first-child:not(:only-child):has(> br:only-child),
+.bases-feed-entry:not(:focus-within)
+  .bases-feed-entry-editor
+  .cm-content
+  > .cm-line:last-child:not(:only-child):has(> br:only-child) {
+  display: none;
+}
+
 .bases-feed-entry-editor .workspace-leaf-content {
   padding: 0 !important;
   height: auto !important;
@@ -182,44 +454,83 @@
 }
 
 .bases-feed-entry-editor .view-header,
-.bases-feed-entry-editor .view-actions {
-  display: none;
-}
-
-/* Hide inline title in the embedded editor */
+.bases-feed-entry-editor .view-actions,
 .bases-feed-entry-editor .inline-title {
   display: none;
 }
 
-/* Bottom Properties & Tags (Row by Row) */
+/* --------------------------------------------------------------------------
+   Bottom Properties & Tags (Compact Inline & Rows layouts)
+   -------------------------------------------------------------------------- */
+
 .bases-feed-entry-properties {
   margin-top: 12px;
-  padding-top: 10px;
+  padding-top: 9px;
   border-top: 1px solid var(--background-modifier-border);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
 }
 
-.bases-feed-prop-row {
+/* Compact inline metadata strip */
+.bases-feed-entry-properties.is-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.bases-feed-entry-properties.is-compact .bases-feed-prop-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--font-ui-smaller);
+  line-height: 1.4;
+  min-width: 0;
+}
+
+.bases-feed-entry-properties.is-compact .bases-feed-prop-key {
+  color: var(--text-faint);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.bases-feed-entry-properties.is-compact .bases-feed-prop-key::after {
+  content: ":";
+}
+
+.bases-feed-entry-properties.is-compact .bases-feed-prop-value {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+  word-break: break-word;
+}
+
+/* Structured row-by-row metadata footer */
+.bases-feed-entry-properties.is-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bases-feed-entry-properties.is-rows .bases-feed-prop-row {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  font-size: var(--font-ui-small);
-  line-height: 1.4;
+  font-size: var(--font-ui-smaller);
+  line-height: 1.45;
 }
 
-.bases-feed-prop-key {
-  color: var(--text-muted);
+.bases-feed-entry-properties.is-rows .bases-feed-prop-key {
+  color: var(--text-faint);
   flex: 0 0 auto;
-  min-width: 84px;
-  max-width: 140px;
+  min-width: 80px;
+  max-width: 136px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.bases-feed-prop-value {
+.bases-feed-entry-properties.is-rows .bases-feed-prop-value {
   flex: 1 1 auto;
   min-width: 0;
   color: var(--text-normal);
@@ -230,7 +541,8 @@
   word-break: break-word;
 }
 
-.bases-feed-prop-value .tag {
+.bases-feed-prop-value .tag,
+.bases-feed-prop-value .multi-select-pill {
   margin: 0;
 }
 
@@ -243,5 +555,5 @@
   font-size: var(--font-ui-small);
   padding: 12px;
   background-color: var(--background-modifier-error);
-  border-radius: 4px;
+  border-radius: 6px;
 }

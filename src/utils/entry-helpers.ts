@@ -7,15 +7,58 @@ const MAX_FALLBACK_LINE_LENGTH = 80;
 /**
  * Strip YAML frontmatter from raw markdown text.
  */
-function stripFrontmatter(content: string): string {
+export function stripFrontmatter(content: string): string {
   const match = content.match(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/);
   return match ? content.slice(match[0].length) : content;
 }
 
 /**
+ * Prepare markdown body for preview rendering: strips frontmatter, optionally strips
+ * a leading ATX heading (to avoid duplicating it right below the card title), and trims
+ * empty leading/trailing lines.
+ */
+export function preparePreviewMarkdown(
+  raw: string,
+  stripDuplicateLeadingHeading: boolean,
+): { markdown: string; isEmpty: boolean; strippedHeading: boolean } {
+  const body = stripFrontmatter(raw);
+  const lines = body.split(/\r?\n/);
+
+  let startIdx = 0;
+  while (startIdx < lines.length && lines[startIdx].trim().length === 0) {
+    startIdx++;
+  }
+
+  let strippedHeading = false;
+  if (
+    stripDuplicateLeadingHeading &&
+    startIdx < lines.length &&
+    /^#{1,6}\s+\S/.test(lines[startIdx].trim())
+  ) {
+    startIdx++;
+    strippedHeading = true;
+    while (startIdx < lines.length && lines[startIdx].trim().length === 0) {
+      startIdx++;
+    }
+  }
+
+  let endIdx = lines.length - 1;
+  while (endIdx >= startIdx && lines[endIdx].trim().length === 0) {
+    endIdx--;
+  }
+
+  if (startIdx > endIdx) {
+    return { markdown: "", isEmpty: !strippedHeading, strippedHeading };
+  }
+
+  const markdown = lines.slice(startIdx, endIdx + 1).join("\n");
+  return { markdown, isEmpty: false, strippedHeading };
+}
+
+/**
  * Clean common markdown syntax from a single line so it reads cleanly as a card title.
  */
-function cleanMarkdownLine(line: string): string {
+export function cleanMarkdownLine(line: string): string {
   let cleaned = line.trim();
   // Remove leading heading hashes, blockquote markers, list bullets, and task checkboxes
   cleaned = cleaned.replace(/^#{1,6}\s+/, "");

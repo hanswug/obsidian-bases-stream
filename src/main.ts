@@ -56,12 +56,34 @@ export default class BasesStreamPlugin extends Plugin {
           default: false,
         },
         {
+          key: "propertiesLayout",
+          type: "dropdown",
+          displayName: "Properties layout",
+          default: "compact",
+          options: {
+            compact: "Compact inline",
+            rows: "Rows",
+          },
+          shouldHide: () =>
+            !(config.get("showBottomProperties") as boolean | undefined),
+        },
+        {
           key: "hideEmptyProperties",
           type: "toggle",
           displayName: "Hide empty properties",
           default: true,
           shouldHide: () =>
             !(config.get("showBottomProperties") as boolean | undefined),
+        },
+        {
+          key: "editMode",
+          type: "dropdown",
+          displayName: "Editing mode",
+          default: "clickToEdit",
+          options: {
+            clickToEdit: "Click to edit",
+            alwaysLive: "Always live",
+          },
         },
         {
           key: "showInlineProperties",

@@ -4,13 +4,15 @@ import {
   Menu,
   QueryController,
 } from "obsidian";
-import { StrictMode } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { FeedReactView } from "./FeedReactView";
 import { AppContext } from "./context";
 import {
   DateSource,
+  EditMode,
+  PropertiesLayout,
   PropertyColumn,
+  StreamGroup,
   StreamViewOptions,
   TitleSource,
 } from "./types";
@@ -25,6 +27,8 @@ export class StreamView extends BasesView {
   root: Root | null = null;
 
   private entries: BasesEntry[] = [];
+  private groups: StreamGroup[] = [];
+  private isGrouped = false;
 
   constructor(controller: QueryController, scrollEl: HTMLElement) {
     super(controller);
@@ -45,6 +49,7 @@ export class StreamView extends BasesView {
       this.root = null;
     }
     this.entries = [];
+    this.groups = [];
   }
 
   onResize(): void {
@@ -70,8 +75,29 @@ export class StreamView extends BasesView {
       return;
     }
 
-    // Preserve the exact order from BasesQueryResult.data, which is already sorted
-    // by Obsidian Bases according to the user's Sort toolbar (all properties, multi-sort, ASC/DESC).
+    // Read groupedData to natively support Obsidian Bases's Group toolbar,
+    // while preserving the exact Sort order within every group.
+    const rawGroups = this.data.groupedData ?? [];
+    const mdGroups: StreamGroup[] = [];
+    for (let i = 0; i < rawGroups.length; i++) {
+      const g = rawGroups[i];
+      const mdEntries = g.entries.filter(
+        (entry) => entry.file.extension === "md",
+      );
+      if (mdEntries.length === 0) continue;
+      const hasKey = g.hasKey();
+      const keyStr = hasKey && g.key ? g.key.toString() : "__empty__";
+      mdGroups.push({
+        id: `${i}:${keyStr}`,
+        key: g.key ?? null,
+        hasKey,
+        entries: mdEntries,
+      });
+    }
+
+    this.groups = mdGroups;
+    this.isGrouped =
+      rawGroups.length > 1 || rawGroups.some((g) => g.hasKey());
     this.entries = this.data.data.filter(
       (entry) => entry.file.extension === "md",
     );
@@ -91,8 +117,13 @@ export class StreamView extends BasesView {
       DEFAULT_DATE_FORMAT;
     const showBottomProperties =
       (this.config.get("showBottomProperties") as boolean | undefined) ?? false;
+    const propertiesLayout =
+      (this.config.get("propertiesLayout") as PropertiesLayout | undefined) ??
+      "compact";
     const hideEmptyProperties =
       (this.config.get("hideEmptyProperties") as boolean | undefined) ?? true;
+    const editMode =
+      (this.config.get("editMode") as EditMode | undefined) ?? "clickToEdit";
     const showInlineProperties =
       (this.config.get("showInlineProperties") as boolean | undefined) ?? false;
 
@@ -102,7 +133,9 @@ export class StreamView extends BasesView {
       dateSource,
       dateFormat,
       showBottomProperties,
+      propertiesLayout,
       hideEmptyProperties,
+      editMode,
       showInlineProperties,
     };
   }
@@ -124,27 +157,27 @@ export class StreamView extends BasesView {
     const properties = this.getVisibleProperties();
 
     this.root.render(
-      <StrictMode>
-        <AppContext.Provider value={this.app}>
-          <FeedReactView
-            entries={this.entries}
-            scrollElement={this.scrollEl}
-            options={options}
-            properties={properties}
-            onEntryClick={(entry: BasesEntry, isModEvent: boolean) => {
-              this.app.workspace
-                .openLinkText(entry.file.path, "", isModEvent)
-                .catch((err) => {
-                  console.error("Failed to open link:", err);
-                });
-            }}
-            onEntryContextMenu={(evt: React.MouseEvent, entry: BasesEntry) => {
-              evt.preventDefault();
-              this.showEntryContextMenu(evt.nativeEvent, entry);
-            }}
-          />
-        </AppContext.Provider>
-      </StrictMode>,
+      <AppContext.Provider value={this.app}>
+        <FeedReactView
+          entries={this.entries}
+          groups={this.groups}
+          isGrouped={this.isGrouped}
+          scrollElement={this.scrollEl}
+          options={options}
+          properties={properties}
+          onEntryClick={(entry: BasesEntry, isModEvent: boolean) => {
+            this.app.workspace
+              .openLinkText(entry.file.path, "", isModEvent)
+              .catch((err) => {
+                console.error("Failed to open link:", err);
+              });
+          }}
+          onEntryContextMenu={(evt: React.MouseEvent, entry: BasesEntry) => {
+            evt.preventDefault();
+            this.showEntryContextMenu(evt.nativeEvent, entry);
+          }}
+        />
+      </AppContext.Provider>,
     );
   }
 

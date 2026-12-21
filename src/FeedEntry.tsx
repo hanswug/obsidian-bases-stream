@@ -1,5 +1,6 @@
-import { App, BasesEntry, MarkdownView, Value, WorkspaceLeaf } from "obsidian";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { App, BasesEntry, setIcon, Value } from "obsidian";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { EntryContent } from "./EntryContent";
 import { PropertyColumn, StreamViewOptions } from "./types";
 import {
   formatEntryDate,
@@ -45,6 +46,35 @@ const PropertyValueCell: React.FC<{ value: Value | null; app: App }> = ({
   return <div ref={cellRef} className="bases-feed-prop-value" />;
 };
 
+const OpenNoteButton: React.FC<{
+  floating: boolean;
+  onClick: (evt: React.MouseEvent) => void;
+  onMouseEnter: (evt: React.MouseEvent) => void;
+}> = ({ floating, onClick, onMouseEnter }) => {
+  const btnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (btnRef.current) {
+      setIcon(btnRef.current, "arrow-up-right");
+    }
+  }, []);
+
+  return (
+    <button
+      ref={btnRef}
+      type="button"
+      className={
+        floating
+          ? "bases-feed-open-btn is-floating clickable-icon"
+          : "bases-feed-open-btn clickable-icon"
+      }
+      aria-label="Open note"
+      onClick={onClick}
+      onMouseEnter={onMouseEnter}
+    />
+  );
+};
+
 export const FeedEntry: React.FC<FeedEntryProps> = ({
   entry,
   app,
@@ -55,6 +85,9 @@ export const FeedEntry: React.FC<FeedEntryProps> = ({
   onHeightChange,
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
+  const blurTimerRef = useRef<number | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+
   const [resolvedTitle, setResolvedTitle] = useState<string>(() => {
     if (options.titleSource === "firstHeader") {
       return getCachedFirstHeading(app, entry.file) ?? entry.file.basename;
@@ -109,6 +142,15 @@ export const FeedEntry: React.FC<FeedEntryProps> = ({
     };
   }, [app, entry.file, options.titleSource, options.dateFormat]);
 
+  // Clear pending blur timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (blurTimerRef.current !== null) {
+        window.clearTimeout(blurTimerRef.current);
+      }
+    };
+  }, []);
+
   // Observe card height changes so virtualizer shrinks/grows tightly as editor loads or edits happen
   useEffect(() => {
     const el = cardRef.current;
@@ -124,8 +166,9 @@ export const FeedEntry: React.FC<FeedEntryProps> = ({
     };
   }, [onHeightChange]);
 
-  const handleTitleClick = (evt: React.MouseEvent) => {
+  const handleOpenClick = (evt: React.MouseEvent) => {
     evt.preventDefault();
+    evt.stopPropagation();
     const isModEvent = evt.ctrlKey || evt.metaKey;
     onEntryClick(entry, isModEvent);
   };
@@ -146,57 +189,43 @@ export const FeedEntry: React.FC<FeedEntryProps> = ({
     }
   };
 
-  const setEditorHost = useCallback(
-    (node: HTMLDivElement | null) => {
-      if (!node) return;
-      let alive = true;
-      // @ts-ignore using internal API to host an editable MarkdownView
-      const leaf = new WorkspaceLeaf(app);
-      void (async () => {
-        try {
-          await leaf.openFile(entry.file, {
-            state: { mode: "source", source: false },
-          });
-          if (!alive) {
-            try {
-              leaf.detach();
-            } catch {
-              // ignore cleanup errors
-            }
-            return;
-          }
+  const handleCardBlur = (evt: React.FocusEvent<HTMLDivElement>) => {
+    if (!isEditing || options.editMode !== "clickToEdit") return;
+    const nextTarget = evt.relatedTarget as Node | null;
+    if (nextTarget && cardRef.current?.contains(nextTarget)) {
+      return;
+    }
 
-          const view = leaf.view;
-          if (!(view instanceof MarkdownView)) {
-            node.replaceChildren();
-            const err = node.createDiv("bases-feed-error");
-            err.setText("Failed to load Markdown editor");
-            return;
-          }
+    if (blurTimerRef.current !== null) {
+      window.clearTimeout(blurTimerRef.current);
+    }
 
-          node.replaceChildren(view.containerEl);
-        } catch (e) {
-          if (alive) console.error("Error setting up editor:", e);
-        }
-      })();
+    blurTimerRef.current = window.setTimeout(() => {
+      blurTimerRef.current = null;
+      const active = document.activeElement;
+      if (active && cardRef.current?.contains(active)) {
+        return;
+      }
+      // Keep editor alive while Obsidian autocomplete or context menus are open
+      if (document.querySelector(".suggestion-container, .menu")) {
+        return;
+      }
+      setIsEditing(false);
+    }, 120);
+  };
 
-      return () => {
-        alive = false;
-        node.replaceChildren();
-        try {
-          leaf.detach();
-        } catch {
-          // ignore cleanup errors
-        }
-      };
-    },
-    [app, entry.file],
-  );
+  const handleCardFocus = () => {
+    if (blurTimerRef.current !== null) {
+      window.clearTimeout(blurTimerRef.current);
+      blurTimerRef.current = null;
+    }
+  };
 
   const showTitle = options.titleSource !== "none";
   const showDateBadge =
     options.showDate &&
     !(options.titleSource === "dateCreated" && options.dateSource === "ctime");
+  const hasHeader = showTitle || showDateBadge;
   const [dateVersion, setDateVersion] = useState(0);
 
   // Keep modified timestamp fresh when editing inline
@@ -217,7 +246,13 @@ export const FeedEntry: React.FC<FeedEntryProps> = ({
       showDateBadge
         ? formatEntryDate(entry.file, options.dateSource, options.dateFormat)
         : "",
-    [showDateBadge, entry.file, options.dateSource, options.dateFormat, dateVersion],
+    [
+      showDateBadge,
+      entry.file,
+      options.dateSource,
+      options.dateFormat,
+      dateVersion,
+    ],
   );
 
   const visibleProperties = useMemo(() => {
@@ -245,62 +280,107 @@ export const FeedEntry: React.FC<FeedEntryProps> = ({
     options.hideEmptyProperties,
   ]);
 
+  const isCompactProps = options.propertiesLayout === "compact";
+
   return (
     <div
       ref={cardRef}
-      className="bases-feed-entry"
+      className={
+        isEditing
+          ? "bases-feed-entry is-editing"
+          : "bases-feed-entry"
+      }
       onContextMenu={handleContextMenu}
+      onBlur={handleCardBlur}
+      onFocus={handleCardFocus}
     >
-      {(showTitle || showDateBadge) && (
-        <div className="bases-feed-entry-header">
+      {hasHeader ? (
+        <div
+          className={
+            showTitle
+              ? "bases-feed-entry-header"
+              : "bases-feed-entry-header is-date-only"
+          }
+        >
           {showTitle && (
             <a
               className="bases-feed-entry-title"
-              onClick={handleTitleClick}
+              onClick={handleOpenClick}
               onMouseEnter={handleHover}
               href="#"
             >
               {resolvedTitle}
             </a>
           )}
-          {showDateBadge && (
-            <span
-              className={
-                showTitle
-                  ? "bases-feed-entry-date"
-                  : "bases-feed-entry-date is-clickable"
-              }
-              onClick={!showTitle ? handleTitleClick : undefined}
-              onMouseEnter={!showTitle ? handleHover : undefined}
-            >
-              {dateText}
-            </span>
-          )}
+          <div className="bases-feed-entry-meta">
+            {showTitle && (
+              <OpenNoteButton
+                floating={false}
+                onClick={handleOpenClick}
+                onMouseEnter={handleHover}
+              />
+            )}
+            {showDateBadge && (
+              <span
+                className={
+                  showTitle
+                    ? "bases-feed-entry-date"
+                    : "bases-feed-entry-date is-clickable"
+                }
+                onClick={!showTitle ? handleOpenClick : undefined}
+                onMouseEnter={!showTitle ? handleHover : undefined}
+              >
+                {dateText}
+              </span>
+            )}
+            {!showTitle && (
+              <OpenNoteButton
+                floating={false}
+                onClick={handleOpenClick}
+                onMouseEnter={handleHover}
+              />
+            )}
+          </div>
         </div>
+      ) : (
+        <OpenNoteButton
+          floating={true}
+          onClick={handleOpenClick}
+          onMouseEnter={handleHover}
+        />
       )}
 
       <div className="bases-feed-entry-content">
-        <div
-          ref={setEditorHost}
-          className="bases-feed-entry-editor"
-          style={
-            {
-              "--metadata-display-editing": options.showInlineProperties
-                ? "block"
-                : "none",
-            } as React.CSSProperties
-          }
+        <EntryContent
+          app={app}
+          file={entry.file}
+          options={options}
+          isEditing={isEditing}
+          onEnterEdit={() => setIsEditing(true)}
+          onExitEdit={() => setIsEditing(false)}
         />
       </div>
 
       {visibleProperties.length > 0 && (
-        <div className="bases-feed-entry-properties">
-          {visibleProperties.map((row) => (
-            <div key={row.id} className="bases-feed-prop-row">
-              <span className="bases-feed-prop-key">{row.displayName}</span>
-              <PropertyValueCell value={row.value} app={app} />
-            </div>
-          ))}
+        <div
+          className={
+            isCompactProps
+              ? "bases-feed-entry-properties is-compact"
+              : "bases-feed-entry-properties is-rows"
+          }
+        >
+          {visibleProperties.map((row) => {
+            const hideKeyInCompact =
+              isCompactProps && row.id === "file.tags";
+            return (
+              <div key={row.id} className="bases-feed-prop-row">
+                {!hideKeyInCompact && (
+                  <span className="bases-feed-prop-key">{row.displayName}</span>
+                )}
+                <PropertyValueCell value={row.value} app={app} />
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

@@ -1,14 +1,16 @@
-import { BasesEntry } from "obsidian";
-import React, { useCallback, useMemo, useRef } from "react";
+import { App, BasesEntry, setIcon, Value } from "obsidian";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useApp } from "./hooks";
 import { FeedEntry } from "./FeedEntry";
-import { PropertyColumn, StreamViewOptions } from "./types";
+import { PropertyColumn, StreamGroup, StreamViewOptions } from "./types";
 
 const VIRTUALIZATION_THRESHOLD = 40;
 
 export interface FeedReactViewProps {
   entries: BasesEntry[];
+  groups: StreamGroup[];
+  isGrouped: boolean;
   onEntryClick: (entry: BasesEntry, isModEvent: boolean) => void;
   onEntryContextMenu: (evt: React.MouseEvent, entry: BasesEntry) => void;
   scrollElement: HTMLElement;
@@ -18,6 +20,8 @@ export interface FeedReactViewProps {
 
 export const FeedReactView: React.FC<FeedReactViewProps> = ({
   entries,
+  groups,
+  isGrouped,
   onEntryClick,
   onEntryContextMenu,
   scrollElement,
@@ -29,12 +33,26 @@ export const FeedReactView: React.FC<FeedReactViewProps> = ({
     scrollElement.closest(".internal-embed, .block-language-base"),
   );
   const shouldVirtualize =
-    !isEmbedded && entries.length > VIRTUALIZATION_THRESHOLD;
+    !isGrouped && !isEmbedded && entries.length > VIRTUALIZATION_THRESHOLD;
 
   return (
-    <div className="bases-feed">
+    <div className={isEmbedded ? "bases-feed is-embedded" : "bases-feed is-standalone"}>
       {entries.length === 0 ? (
         <div className="bases-feed-empty">No notes to display</div>
+      ) : isGrouped ? (
+        <div className="bases-feed-groups">
+          {groups.map((group) => (
+            <GroupSection
+              key={group.id}
+              group={group}
+              app={app}
+              options={options}
+              properties={properties}
+              onEntryClick={onEntryClick}
+              onEntryContextMenu={onEntryContextMenu}
+            />
+          ))}
+        </div>
       ) : shouldVirtualize ? (
         <VirtualizedFeed
           entries={entries}
@@ -63,7 +81,109 @@ export const FeedReactView: React.FC<FeedReactViewProps> = ({
   );
 };
 
-const VirtualizedFeed: React.FC<FeedReactViewProps> = ({
+interface GroupSectionProps {
+  group: StreamGroup;
+  app: App;
+  options: StreamViewOptions;
+  properties: PropertyColumn[];
+  onEntryClick: (entry: BasesEntry, isModEvent: boolean) => void;
+  onEntryContextMenu: (evt: React.MouseEvent, entry: BasesEntry) => void;
+}
+
+const GroupHeaderValue: React.FC<{
+  value: Value | null;
+  hasKey: boolean;
+  app: App;
+}> = ({ value, hasKey, app }) => {
+  const labelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = labelRef.current;
+    if (!el) return;
+    el.empty();
+
+    if (!hasKey || !value) {
+      el.createSpan({ cls: "bases-feed-group-empty-label", text: "None" });
+      return;
+    }
+
+    try {
+      value.renderTo(el, app.renderContext);
+    } catch {
+      el.setText(value.toString());
+    }
+  }, [value, hasKey, app]);
+
+  return <div ref={labelRef} className="bases-feed-group-label" />;
+};
+
+const GroupSection: React.FC<GroupSectionProps> = ({
+  group,
+  app,
+  options,
+  properties,
+  onEntryClick,
+  onEntryContextMenu,
+}) => {
+  const [collapsed, setCollapsed] = useState(false);
+  const chevronRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (chevronRef.current) {
+      setIcon(chevronRef.current, "chevron-down");
+    }
+  }, []);
+
+  return (
+    <section
+      className={
+        collapsed ? "bases-feed-group is-collapsed" : "bases-feed-group"
+      }
+    >
+      <button
+        type="button"
+        className="bases-feed-group-header"
+        onClick={() => setCollapsed((c) => !c)}
+        aria-expanded={!collapsed}
+      >
+        <span ref={chevronRef} className="bases-feed-group-chevron" />
+        <GroupHeaderValue
+          value={group.key}
+          hasKey={group.hasKey}
+          app={app}
+        />
+        <span className="bases-feed-group-count">{group.entries.length}</span>
+      </button>
+
+      {!collapsed && (
+        <div className="bases-feed-list">
+          {group.entries.map((entry) => (
+            <FeedEntry
+              key={entry.file.path}
+              entry={entry}
+              app={app}
+              options={options}
+              properties={properties}
+              onEntryClick={onEntryClick}
+              onEntryContextMenu={onEntryContextMenu}
+            />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+};
+
+interface VirtualizedFeedProps {
+  entries: BasesEntry[];
+  onEntryClick: (entry: BasesEntry, isModEvent: boolean) => void;
+  onEntryContextMenu: (evt: React.MouseEvent, entry: BasesEntry) => void;
+  scrollElement: HTMLElement;
+  options: StreamViewOptions;
+  properties: PropertyColumn[];
+}
+
+const VirtualizedFeed: React.FC<VirtualizedFeedProps> = ({
   entries,
   onEntryClick,
   onEntryContextMenu,
