@@ -227,12 +227,12 @@ export const FeedEntry: React.FC<FeedEntryProps> = ({
 
     blurTimerRef.current = window.setTimeout(() => {
       blurTimerRef.current = null;
-      const active = document.activeElement;
+      const active = activeDocument.activeElement;
       if (active && cardRef.current?.contains(active)) {
         return;
       }
       // Keep editor alive while Obsidian autocomplete or context menus are open
-      if (document.querySelector(".suggestion-container, .menu")) {
+      if (activeDocument.querySelector(".suggestion-container, .menu")) {
         return;
       }
       setIsEditing(false);

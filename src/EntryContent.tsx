@@ -259,8 +259,10 @@ const LiveMarkdownEditor: React.FC<LiveMarkdownEditorProps> = ({
     (node: HTMLDivElement | null) => {
       if (!node) return;
       let alive = true;
-      // @ts-ignore using internal API to host an editable MarkdownView
-      const leaf = new WorkspaceLeaf(app);
+      const LeafCtor = WorkspaceLeaf as unknown as new (
+        app: App,
+      ) => WorkspaceLeaf;
+      const leaf = new LeafCtor(app);
 
       void (async () => {
         try {
@@ -288,7 +290,7 @@ const LiveMarkdownEditor: React.FC<LiveMarkdownEditorProps> = ({
           node.replaceChildren(view.containerEl);
 
           if (autoFocus) {
-            requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => {
               if (!alive) return;
               view.editor?.focus();
             });
@@ -326,7 +328,7 @@ const LiveMarkdownEditor: React.FC<LiveMarkdownEditorProps> = ({
   const handleKeyDown = (evt: React.KeyboardEvent<HTMLDivElement>) => {
     if (canExitOnEscape && evt.key === "Escape") {
       // Do not exit edit mode if an Obsidian autocomplete popup is open
-      if (document.querySelector(".suggestion-container, .menu")) {
+      if (activeDocument.querySelector(".suggestion-container, .menu")) {
         return;
       }
       evt.preventDefault();
