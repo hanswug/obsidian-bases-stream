@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Stream for Bases — Refined Obsidian-Native Card Stream
+   Stream for Bases — Refined Obsidian-Native Post Stream
+   Strictly scoped under .bases-feed-*
    ========================================================================== */
 
 .bases-feed-container {
@@ -11,7 +12,7 @@
   outline: none;
 }
 
-/* Embedded in Daily Notes / Markdown: align cards flush with surrounding prose */
+/* Embedded in Daily Notes / Markdown: align posts flush with surrounding prose */
 .bases-embed .bases-feed-container,
 .block-language-base .bases-feed-container {
   padding: 8px 0 4px 0;
@@ -35,7 +36,6 @@
   margin: 0 auto;
 }
 
-/* Non-virtualized compact list (embedded views & small lists) */
 .bases-feed-list {
   display: flex;
   flex-direction: column;
@@ -43,19 +43,8 @@
   width: 100%;
 }
 
-/* Virtualized list container holds absolute-positioned rows */
-.bases-feed-virtualizer {
-  position: relative;
-  width: 100%;
-}
-
-.bases-feed-virtual-item {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  padding-bottom: 10px;
-  box-sizing: border-box;
+.bases-feed-list.is-hidden {
+  display: none;
 }
 
 /* --------------------------------------------------------------------------
@@ -76,19 +65,20 @@
   width: 100%;
 }
 
-.bases-feed-group-header {
+.bases-feed-container .bases-feed-group button.bases-feed-group-header {
   display: flex;
   align-items: center;
   gap: 6px;
   width: 100%;
-  height: auto !important;
-  padding: 4px 2px 7px 2px !important;
+  height: auto;
+  padding: 4px 2px 7px 2px;
   margin: 0;
-  background: transparent !important;
-  border: none !important;
-  border-bottom: 1px solid var(--background-modifier-border) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
+  background: transparent;
+  background-color: transparent;
+  border: none;
+  border-bottom: 1px solid var(--background-modifier-border);
+  border-radius: 0;
+  box-shadow: none;
   color: var(--text-muted);
   font-size: var(--font-ui-small);
   font-weight: 600;
@@ -97,8 +87,9 @@
   transition: color 120ms ease;
 }
 
-.bases-feed-group-header:hover {
-  background: transparent !important;
+.bases-feed-container .bases-feed-group button.bases-feed-group-header:hover {
+  background: transparent;
+  background-color: transparent;
   color: var(--text-normal);
 }
 
@@ -164,7 +155,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Entry Card — full width, crisp elevation, active editing accent
+   Stream Post — full width, crisp elevation, active editing accent
    -------------------------------------------------------------------------- */
 
 .bases-feed-entry {
@@ -202,7 +193,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Card Header (Title + Timestamp + Hover Open Action)
+   Post Header (Title + Timestamp + Hover Open Action)
    -------------------------------------------------------------------------- */
 
 .bases-feed-entry-header {
@@ -297,7 +288,7 @@
 }
 
 /* Subtle hover-only Open Note button */
-.bases-feed-open-btn {
+.bases-feed-entry button.bases-feed-open-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -319,7 +310,7 @@
   height: 14px;
 }
 
-.bases-feed-open-btn.is-floating {
+.bases-feed-entry button.bases-feed-open-btn.is-floating {
   position: absolute;
   top: 10px;
   right: 10px;
@@ -327,26 +318,26 @@
   z-index: 2;
 }
 
-.bases-feed-entry:hover .bases-feed-open-btn,
-.bases-feed-entry:focus-within .bases-feed-open-btn,
-.bases-feed-open-btn:focus-visible {
+.bases-feed-entry:hover button.bases-feed-open-btn,
+.bases-feed-entry:focus-within button.bases-feed-open-btn,
+.bases-feed-entry button.bases-feed-open-btn:focus-visible {
   opacity: 1;
 }
 
-.bases-feed-open-btn:hover {
+.bases-feed-entry button.bases-feed-open-btn:hover {
   color: var(--text-normal);
   background-color: var(--background-modifier-hover);
 }
 
 /* Always visible on touch devices where hover is unavailable */
 @media (hover: none) {
-  .bases-feed-open-btn {
+  .bases-feed-entry button.bases-feed-open-btn {
     opacity: 0.7;
   }
 }
 
 /* --------------------------------------------------------------------------
-   Card Body — Preview & Live Editor (Zero dead whitespace, tight shrink-to-fit)
+   Post Body — Preview & Live Editor (Tight vertical shrink-to-fit)
    -------------------------------------------------------------------------- */
 
 .bases-feed-entry-content {
@@ -363,12 +354,12 @@
   min-height: 22px;
 }
 
-.bases-feed-preview-body.is-hidden {
+.bases-feed-preview-body.is-hidden,
+.bases-feed-empty-note-placeholder.is-hidden {
   display: none;
 }
 
 .bases-feed-preview-body.is-clamped {
-  max-height: var(--stream-clamp-height, 280px);
   overflow: hidden;
   -webkit-mask-image: linear-gradient(
     to bottom,
@@ -384,15 +375,28 @@
   );
 }
 
-.bases-feed-clamp-toggle {
+.bases-feed-preview-body.is-clamped.is-clamp-short {
+  max-height: 160px;
+}
+
+.bases-feed-preview-body.is-clamped.is-clamp-medium {
+  max-height: 280px;
+}
+
+.bases-feed-preview-body.is-clamped.is-clamp-tall {
+  max-height: 440px;
+}
+
+.bases-feed-container .bases-feed-entry button.bases-feed-clamp-toggle {
   display: inline-flex;
   align-items: center;
   margin-top: 6px;
-  padding: 0 !important;
-  height: auto !important;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
+  padding: 0;
+  height: auto;
+  background: transparent;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
   color: var(--text-muted);
   font-size: var(--font-ui-smaller);
   font-weight: 500;
@@ -400,46 +404,51 @@
   transition: color 120ms ease;
 }
 
-.bases-feed-clamp-toggle:hover {
-  background: transparent !important;
+.bases-feed-container .bases-feed-entry button.bases-feed-clamp-toggle.is-hidden {
+  display: none;
+}
+
+.bases-feed-container .bases-feed-entry button.bases-feed-clamp-toggle:hover {
+  background: transparent;
+  background-color: transparent;
   color: var(--interactive-accent);
 }
 
-.bases-feed-preview-body > :first-child {
-  margin-top: 0 !important;
+.bases-feed-entry .bases-feed-preview-body > :first-child {
+  margin-top: 0;
 }
 
-.bases-feed-preview-body > :last-child {
-  margin-bottom: 0 !important;
+.bases-feed-entry .bases-feed-preview-body > :last-child {
+  margin-bottom: 0;
 }
 
-.bases-feed-preview-body p {
+.bases-feed-entry .bases-feed-preview-body p {
   margin-block: 0.55em;
 }
 
-.bases-feed-preview-body h1,
-.bases-feed-preview-body h2,
-.bases-feed-preview-body h3,
-.bases-feed-preview-body h4 {
+.bases-feed-entry .bases-feed-preview-body h1,
+.bases-feed-entry .bases-feed-preview-body h2,
+.bases-feed-entry .bases-feed-preview-body h3,
+.bases-feed-entry .bases-feed-preview-body h4 {
   margin-top: 0.7em;
   margin-bottom: 0.35em;
 }
 
-.bases-feed-preview-body ul,
-.bases-feed-preview-body ol {
+.bases-feed-entry .bases-feed-preview-body ul,
+.bases-feed-entry .bases-feed-preview-body ol {
   margin-block: 0.45em;
 }
 
-.bases-feed-preview-body blockquote {
+.bases-feed-entry .bases-feed-preview-body blockquote {
   margin-block: 0.5em;
 }
 
-.bases-feed-preview-body pre {
+.bases-feed-entry .bases-feed-preview-body pre {
   margin-block: 0.55em;
 }
 
-.bases-feed-preview-body img,
-.bases-feed-entry-editor img {
+.bases-feed-entry .bases-feed-preview-body img,
+.bases-feed-entry .bases-feed-entry-editor img {
   display: block;
   max-width: 100%;
   max-height: 380px;
@@ -458,76 +467,69 @@
 }
 
 /* Embedded Live CodeMirror Editor */
-.bases-feed-entry-editor {
+.bases-feed-entry .bases-feed-entry-editor {
   min-height: 0;
   height: auto;
+  --metadata-display-editing: none;
+  --file-margins: 0px;
+  --file-line-width: 100%;
 }
 
-.bases-feed-entry-editor .markdown-source-view,
-.bases-feed-entry-editor .markdown-source-view.mod-cm6 {
+.bases-feed-entry .bases-feed-entry-editor.show-inline-properties {
+  --metadata-display-editing: block;
+}
+
+.bases-feed-container .bases-feed-entry .bases-feed-entry-editor .workspace-leaf-content {
+  padding: 0;
+  height: auto;
+  min-height: 0;
+}
+
+.bases-feed-container .bases-feed-entry .bases-feed-entry-editor .workspace-leaf-content .view-content {
+  padding: 0;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+.bases-feed-container .bases-feed-entry .bases-feed-entry-editor .markdown-source-view,
+.bases-feed-container .bases-feed-entry .bases-feed-entry-editor .markdown-source-view.mod-cm6 {
   font-family: var(--font-text);
   font-size: var(--font-text-size);
   line-height: 1.6;
-  height: auto !important;
-  min-height: 0 !important;
+  height: auto;
+  min-height: 0;
 }
 
-.bases-feed-entry-editor .cm-editor {
+.bases-feed-container .bases-feed-entry .bases-feed-entry-editor .markdown-source-view.mod-cm6 .cm-editor {
   border: none;
   background-color: transparent;
-  height: auto !important;
-  min-height: 0 !important;
+  height: auto;
+  min-height: 0;
 }
 
-.bases-feed-entry-editor .cm-scroller {
-  padding: 0 !important;
-  margin: 0 !important;
-  overflow: visible !important;
-  height: auto !important;
-  min-height: 0 !important;
-  --file-margins: 0px !important;
-  --file-line-width: 100% !important;
+.bases-feed-container .bases-feed-entry .bases-feed-entry-editor .markdown-source-view.mod-cm6 .cm-scroller {
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+  height: auto;
+  min-height: 0;
 }
 
-.bases-feed-entry-editor .cm-sizer {
-  min-height: 0 !important;
-  padding-bottom: 0 !important;
+.bases-feed-container .bases-feed-entry .bases-feed-entry-editor .markdown-source-view.mod-cm6 .cm-sizer {
+  min-height: 0;
+  padding-bottom: 0;
 }
 
-.bases-feed-entry-editor .cm-content {
-  padding: 0 !important;
-  padding-bottom: 0 !important;
-  min-height: 0 !important;
+.bases-feed-container .bases-feed-entry .bases-feed-entry-editor .markdown-source-view.mod-cm6 .cm-content {
+  padding: 0;
+  padding-bottom: 0;
+  min-height: 0;
 }
 
-/* In Always Live mode, collapse dead leading/trailing blank lines at rest */
-.bases-feed-entry:not(:focus-within)
-  .bases-feed-entry-editor
-  .cm-content
-  > .cm-line:first-child:not(:only-child):has(> br:only-child),
-.bases-feed-entry:not(:focus-within)
-  .bases-feed-entry-editor
-  .cm-content
-  > .cm-line:last-child:not(:only-child):has(> br:only-child) {
-  display: none;
-}
-
-.bases-feed-entry-editor .workspace-leaf-content {
-  padding: 0 !important;
-  height: auto !important;
-  min-height: 0 !important;
-}
-
-.bases-feed-entry-editor .view-content {
-  padding: 0 !important;
-  height: auto !important;
-  min-height: 0 !important;
-  overflow: visible !important;
-}
-
-.bases-feed-entry-editor .view-header,
-.bases-feed-entry-editor .view-actions,
-.bases-feed-entry-editor .inline-title {
+.bases-feed-entry .bases-feed-entry-editor .view-header,
+.bases-feed-entry .bases-feed-entry-editor .view-actions,
+.bases-feed-entry .bases-feed-entry-editor .inline-title {
   display: none;
 }
 

@@ -39,8 +39,3 @@ export interface StreamViewOptions {
   clampHeight: ClampHeight;
   showInlineProperties: boolean;
 }
-
-export interface StreamEntryCallbacks {
-  onEntryClick: (entry: BasesEntry, isModEvent: boolean) => void;
-  onEntryContextMenu: (evt: React.MouseEvent, entry: BasesEntry) => void;
-}

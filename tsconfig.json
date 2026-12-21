@@ -8,10 +8,8 @@
     "allowJs": true,
     "noImplicitAny": true,
     "moduleResolution": "node",
-    "importHelpers": true,
     "isolatedModules": true,
     "strictNullChecks": true,
-    "jsx": "react-jsx",
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "lib": [
@@ -19,11 +17,10 @@
       "ES5",
       "ES6",
       "ES7",
-      "ES2022",
+      "ES2022"
     ]
   },
   "include": [
-    "**/*.ts",
-    "**/*.tsx"
+    "src/**/*.ts"
   ]
 }

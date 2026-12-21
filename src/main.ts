@@ -1,5 +1,5 @@
-import { BasesAllOptions, Plugin } from "obsidian";
-import { StreamView, StreamViewType } from "./feed-view";
+import { BasesAllOptions, BasesViewConfig, Plugin } from "obsidian";
+import { StreamView, StreamViewType } from "./stream-view";
 import { DEFAULT_DATE_FORMAT } from "./utils/entry-helpers";
 
 export default class BasesStreamPlugin extends Plugin {
@@ -9,7 +9,7 @@ export default class BasesStreamPlugin extends Plugin {
       icon: "lucide-newspaper",
       factory: (controller, containerEl) =>
         new StreamView(controller, containerEl),
-      options: (config): BasesAllOptions[] => [
+      options: (config: BasesViewConfig): BasesAllOptions[] => [
         {
           key: "titleSource",
           type: "dropdown",
@@ -38,7 +38,7 @@ export default class BasesStreamPlugin extends Plugin {
             ctime: "Date created",
             mtime: "Date modified",
           },
-          shouldHide: () => !(config.get("showDate") as boolean | undefined),
+          shouldHide: () => !config.get("showDate"),
         },
         {
           key: "dateFormat",
@@ -47,7 +47,7 @@ export default class BasesStreamPlugin extends Plugin {
           default: DEFAULT_DATE_FORMAT,
           placeholder: DEFAULT_DATE_FORMAT,
           shouldHide: () =>
-            !(config.get("showDate") as boolean | undefined) &&
+            !config.get("showDate") &&
             config.get("titleSource") !== "dateCreated",
         },
         {
@@ -65,16 +65,14 @@ export default class BasesStreamPlugin extends Plugin {
             compact: "Compact inline",
             rows: "Rows",
           },
-          shouldHide: () =>
-            !(config.get("showBottomProperties") as boolean | undefined),
+          shouldHide: () => !config.get("showBottomProperties"),
         },
         {
           key: "hideEmptyProperties",
           type: "toggle",
           displayName: "Hide empty properties",
           default: true,
-          shouldHide: () =>
-            !(config.get("showBottomProperties") as boolean | undefined),
+          shouldHide: () => !config.get("showBottomProperties"),
         },
         {
           key: "editMode",
