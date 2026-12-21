@@ -58,6 +58,20 @@ Group your stream by any property (`mood`, `project`, `date`, formulas) into col
 
 ---
 
+## Mobile Ready (iPhone & iPad)
+
+Because resting cards use Obsidian's lightweight Markdown preview instead of mounting an editor per note, **Stream for Bases** stays fast and native on iOS and iPadOS — complete with touch-accessible open buttons, rendered photos, and native iOS view configuration sheets:
+
+<p align="center">
+  <img src="docs/stream-iphone-smart.jpg" alt="Stream for Bases on iPhone showing Smart Titles" width="31%" />
+  &nbsp;
+  <img src="docs/stream-iphone-photo.jpg" alt="Stream for Bases on iPhone with rendered photo and compact tags" width="31%" />
+  &nbsp;
+  <img src="docs/stream-iphone-options.jpg" alt="Stream for Bases Configure view sheet on iPhone" width="31%" />
+</p>
+
+---
+
 ## View Options
 
 Open the view menu in any Base toolbar and click the chevron next to your Stream view:
