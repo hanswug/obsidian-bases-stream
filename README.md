@@ -14,11 +14,7 @@ Not another cards grid — no gimmicks, just a Bases view. A single-column strea
 
 <br />
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/stream-daily-note-dark.png" />
-  <source media="(prefers-color-scheme: light)" srcset="docs/stream-daily-note-light.png" />
-  <img src="docs/stream-daily-note-dark.png" alt="Stream for Bases embedded in a Daily Note with Smart Titles, rendered photos, timestamps, and compact properties" width="100%" />
-</picture>
+![Stream for Bases embedded in a Daily Note with Smart Titles, rendered photos, timestamps, and compact properties](https://raw.githubusercontent.com/hanswug/obsidian-bases-stream/main/docs/stream-daily-note-dark.png)
 
 </div>
 
@@ -53,7 +49,7 @@ You can also switch **Post title** anytime to `File name`, `First heading (fallb
 Group your stream by any property (`mood`, `project`, `date`, formulas) into collapsible sections — works identically in Dark and Light themes:
 
 <p align="center">
-  <img src="docs/stream-grouped.png" alt="Stream for Bases grouped by mood in Light mode with Smart Titles and an embedded photo" width="100%" />
+  <img src="https://raw.githubusercontent.com/hanswug/obsidian-bases-stream/main/docs/stream-grouped.png" alt="Stream for Bases grouped by mood in Light mode with Smart Titles and an embedded photo" width="100%" />
 </p>
 
 ---
@@ -63,11 +59,11 @@ Group your stream by any property (`mood`, `project`, `date`, formulas) into col
 Because resting posts use Obsidian's lightweight Markdown preview instead of mounting an editor per note, **Stream for Bases** stays fast and native on iOS and iPadOS — complete with touch-accessible open buttons, rendered photos, and native iOS view configuration sheets:
 
 <p align="center">
-  <img src="docs/stream-iphone-smart.jpg" alt="Stream for Bases on iPhone showing Smart Titles" width="31%" />
+  <img src="https://raw.githubusercontent.com/hanswug/obsidian-bases-stream/main/docs/stream-iphone-smart.jpg" alt="Stream for Bases on iPhone showing Smart Titles" width="31%" />
   &nbsp;
-  <img src="docs/stream-iphone-photo.jpg" alt="Stream for Bases on iPhone with rendered photo and compact tags" width="31%" />
+  <img src="https://raw.githubusercontent.com/hanswug/obsidian-bases-stream/main/docs/stream-iphone-photo.jpg" alt="Stream for Bases on iPhone with rendered photo and compact tags" width="31%" />
   &nbsp;
-  <img src="docs/stream-iphone-options.jpg" alt="Stream for Bases Configure view sheet on iPhone" width="31%" />
+  <img src="https://raw.githubusercontent.com/hanswug/obsidian-bases-stream/main/docs/stream-iphone-options.jpg" alt="Stream for Bases Configure view sheet on iPhone" width="31%" />
 </p>
 
 ---
@@ -77,7 +73,7 @@ Because resting posts use Obsidian's lightweight Markdown preview instead of mou
 Open the view menu in any Base toolbar and click the chevron next to your Stream view:
 
 <p align="center">
-  <img src="docs/stream-options.png" alt="Stream for Bases Configure view options panel" width="100%" />
+  <img src="https://raw.githubusercontent.com/hanswug/obsidian-bases-stream/main/docs/stream-options.png" alt="Stream for Bases Configure view options panel" width="100%" />
 </p>
 
 | Option | Description | Default |
