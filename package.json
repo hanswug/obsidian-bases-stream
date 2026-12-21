@@ -1,7 +1,7 @@
 {
-	"name": "feed-bases",
-	"version": "0.2.0",
-	"description": "Adds feed view to Obsidian Bases.",
+	"name": "bases-stream",
+	"version": "0.1.0",
+	"description": "Adds an editable Stream view to Obsidian Bases.",
 	"main": "main.js",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",

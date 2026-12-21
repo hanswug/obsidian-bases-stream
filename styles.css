@@ -1,7 +1,9 @@
-/* Feed View Styles */
+/* Stream View Styles */
 .bases-feed-container {
-  padding: 20px;
+  padding: 12px 16px;
   width: 100%;
+  height: auto;
+  min-height: 0;
   box-sizing: border-box;
 }
 
@@ -13,28 +15,16 @@
   display: flex;
   flex-direction: column;
   width: 100%;
+  height: auto;
+  min-height: 0;
 }
 
-/* Single Column Centered Layout */
-.bases-feed-single-column {
-  margin: 0 auto;
-}
-
-/* Masonry Grid Layout */
-.bases-feed-masonry {
+/* Non-virtualized compact list (used for embedded views & small lists) */
+.bases-feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   width: 100%;
-}
-
-.bases-feed-masonry-grid {
-  display: grid;
-  gap: 16px;
-  width: 100%;
-}
-
-.bases-feed-masonry-column {
-  position: relative;
-  width: 100%;
-  min-height: 100px;
 }
 
 /* Virtualized list container holds absolute-positioned rows */
@@ -49,26 +39,33 @@
   top: 0;
   left: 0;
   width: 100%;
-  /* Use padding for vertical spacing so the virtualizer's measurement includes the gap */
-  padding-bottom: 16px;
+  padding-bottom: 12px;
   box-sizing: border-box;
 }
 
+/* Compact empty state — shrinks to fit vertically, spans full width */
 .bases-feed-empty {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 400px;
+  width: 100%;
+  padding: 16px 12px;
+  min-height: 0;
   color: var(--text-muted);
-  font-size: var(--font-ui-medium);
+  font-size: var(--font-ui-small);
 }
 
+/* Entry Card — full width horizontally, shrinks tightly vertically */
 .bases-feed-entry {
+  width: 100%;
+  box-sizing: border-box;
   background-color: var(--background-primary);
   border: 1px solid var(--background-modifier-border);
   border-radius: 8px;
-  padding: 24px;
+  padding: 16px 20px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  height: auto;
+  min-height: 0;
 }
 
 @media (hover: hover) {
@@ -78,8 +75,14 @@
   }
 }
 
+/* Header (Title + Optional Date/Time) */
 .bases-feed-entry-header {
-  margin-bottom: 16px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
 }
 
 .bases-feed-entry-title {
@@ -88,47 +91,83 @@
   color: var(--text-normal);
   text-decoration: none;
   cursor: pointer;
+  line-height: 1.3;
+  word-break: break-word;
 }
 
 .bases-feed-entry-title:hover {
   color: var(--interactive-accent);
 }
+
+.bases-feed-entry-date {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editor Content — shrink tightly to fit note content vertically */
 .bases-feed-entry-content {
   color: var(--text-normal);
   font-size: var(--font-ui-medium);
   line-height: 1.6;
+  min-height: 0;
 }
 
-.bases-feed-entry-editor .markdown-source-view {
+.bases-feed-entry-editor {
+  min-height: 0;
+  height: auto;
+}
+
+.bases-feed-entry-editor .markdown-source-view,
+.bases-feed-entry-editor .markdown-source-view.mod-cm6 {
   font-family: var(--font-text);
   font-size: var(--font-text-size);
   line-height: 1.6;
+  height: auto !important;
+  min-height: 0 !important;
 }
 
 .bases-feed-entry-editor .cm-editor {
   border: none;
   background-color: transparent;
+  height: auto !important;
+  min-height: 0 !important;
 }
 
 .bases-feed-entry-editor .cm-scroller {
   padding: 0 !important;
   margin: 0 !important;
+  overflow: visible !important;
+  height: auto !important;
+  min-height: 0 !important;
   --file-margins: 0px !important;
   --file-line-width: 100% !important;
 }
 
+.bases-feed-entry-editor .cm-sizer {
+  min-height: 0 !important;
+  padding-bottom: 0 !important;
+}
+
 .bases-feed-entry-editor .cm-content {
   padding: 0 !important;
+  padding-bottom: 0 !important;
   min-height: 0 !important;
 }
 
 .bases-feed-entry-editor .workspace-leaf-content {
   padding: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
 }
 
 .bases-feed-entry-editor .view-content {
   padding: 0 !important;
   height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
 }
 
 .bases-feed-entry-editor .view-header,
@@ -136,9 +175,56 @@
   display: none;
 }
 
-/* Hide inline title and properties in the editor */
+/* Hide inline title in the embedded editor */
 .bases-feed-entry-editor .inline-title {
   display: none;
+}
+
+/* Bottom Properties & Tags (Row by Row) */
+.bases-feed-entry-properties {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--background-modifier-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bases-feed-prop-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: var(--font-ui-small);
+  line-height: 1.4;
+}
+
+.bases-feed-prop-key {
+  color: var(--text-muted);
+  flex: 0 0 auto;
+  min-width: 84px;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bases-feed-prop-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-normal);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  word-break: break-word;
+}
+
+.bases-feed-prop-value .tag {
+  margin: 0;
+}
+
+.bases-feed-prop-empty {
+  color: var(--text-faint);
 }
 
 .bases-feed-error {

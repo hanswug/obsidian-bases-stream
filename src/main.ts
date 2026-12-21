@@ -1,34 +1,73 @@
-import { Plugin } from "obsidian";
-import { FeedView, FeedViewType } from "./feed-view";
+import { BasesAllOptions, Plugin } from "obsidian";
+import { StreamView, StreamViewType } from "./feed-view";
+import { DEFAULT_DATE_FORMAT } from "./utils/entry-helpers";
 
-export default class ObsidianFeedPlugin extends Plugin {
+export default class BasesStreamPlugin extends Plugin {
   onload() {
-    this.registerBasesView(FeedViewType, {
-      name: "Feed",
+    this.registerBasesView(StreamViewType, {
+      name: "Stream",
       icon: "lucide-newspaper",
       factory: (controller, containerEl) =>
-        new FeedView(controller, containerEl),
-      options: () => [
+        new StreamView(controller, containerEl),
+      options: (config): BasesAllOptions[] => [
         {
-          key: "showProperties",
+          key: "titleSource",
+          type: "dropdown",
+          displayName: "Card title",
+          default: "fileName",
+          options: {
+            fileName: "File name",
+            firstHeader: "First heading (fallback: first line)",
+            dateCreated: "Date created",
+            none: "None",
+          },
+        },
+        {
+          key: "showDate",
           type: "toggle",
-          displayName: "Show note properties (experimental)",
+          displayName: "Show date & time",
           default: false,
         },
         {
-          key: "multipleColumns",
+          key: "dateSource",
+          type: "dropdown",
+          displayName: "Date source",
+          default: "ctime",
+          options: {
+            ctime: "Date created",
+            mtime: "Date modified",
+          },
+          shouldHide: () => !(config.get("showDate") as boolean | undefined),
+        },
+        {
+          key: "dateFormat",
+          type: "text",
+          displayName: "Date & time format",
+          default: DEFAULT_DATE_FORMAT,
+          placeholder: DEFAULT_DATE_FORMAT,
+          shouldHide: () =>
+            !(config.get("showDate") as boolean | undefined) &&
+            config.get("titleSource") !== "dateCreated",
+        },
+        {
+          key: "showBottomProperties",
           type: "toggle",
-          displayName: "Show notes in multiple columns (experimental)",
+          displayName: "Show properties & tags at bottom",
           default: false,
         },
         {
-          key: "maxCardWidth",
-          type: "slider",
-          displayName: "Maximum card width (experimental)",
-          default: 400,
-          min: 200,
-          max: 800,
-          step: 10,
+          key: "hideEmptyProperties",
+          type: "toggle",
+          displayName: "Hide empty properties",
+          default: true,
+          shouldHide: () =>
+            !(config.get("showBottomProperties") as boolean | undefined),
+        },
+        {
+          key: "showInlineProperties",
+          type: "toggle",
+          displayName: "Show inline editor properties",
+          default: false,
         },
       ],
     });

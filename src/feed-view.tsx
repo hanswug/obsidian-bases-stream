@@ -1,6 +1,5 @@
 import {
   BasesEntry,
-  BasesPropertyId,
   BasesView,
   Menu,
   QueryController,
@@ -9,11 +8,18 @@ import { StrictMode } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { FeedReactView } from "./FeedReactView";
 import { AppContext } from "./context";
+import {
+  DateSource,
+  PropertyColumn,
+  StreamViewOptions,
+  TitleSource,
+} from "./types";
+import { DEFAULT_DATE_FORMAT } from "./utils/entry-helpers";
 
-export const FeedViewType = "feed";
+export const StreamViewType = "stream";
 
-export class FeedView extends BasesView {
-  type = FeedViewType;
+export class StreamView extends BasesView {
+  type = StreamViewType;
   scrollEl: HTMLElement;
   containerEl: HTMLElement;
   root: Root | null = null;
@@ -30,7 +36,7 @@ export class FeedView extends BasesView {
   }
 
   onload(): void {
-    // React components will handle their own lifecycle
+    // React components handle their own lifecycle
   }
 
   onunload() {
@@ -42,7 +48,7 @@ export class FeedView extends BasesView {
   }
 
   onResize(): void {
-    // Feed view should adapt to resizing automatically
+    // Layout adapts automatically via CSS and ResizeObserver
   }
 
   public focus(): void {
@@ -60,88 +66,53 @@ export class FeedView extends BasesView {
       this.root = null;
       this.containerEl.empty();
       this.containerEl.createDiv("bases-feed-empty").textContent =
-        "No entries to display";
+        "No notes to display";
       return;
     }
 
-    this.entries = [...this.data.data].filter(
+    // Preserve the exact order from BasesQueryResult.data, which is already sorted
+    // by Obsidian Bases according to the user's Sort toolbar (all properties, multi-sort, ASC/DESC).
+    this.entries = this.data.data.filter(
       (entry) => entry.file.extension === "md",
-    );
-
-    const sort = this.config.getSort();
-    const firstSortProperty = sort?.[0]?.property;
-    // Normalize direction to 'ASC' | 'DESC'; default to ASC for alphabetical title sort
-    const firstSortDirection = sort?.[0]?.direction ?? "ASC";
-    // Always call sort with a comparator. If no property selected, default to file title A–Z.
-    this.entries.sort(
-      this.getEntryComparator(firstSortProperty, firstSortDirection),
     );
 
     this.renderReactFeed();
   }
 
-  // Build a comparator for entries based on an optional property and direction.
-  // If no property is provided, defaults to sorting by file title (basename) A–Z.
-  private getEntryComparator(
-    property?: BasesPropertyId,
-    direction: "ASC" | "DESC" = "ASC",
-  ): (a: BasesEntry, b: BasesEntry) => number {
-    if (property) {
-      return (a: BasesEntry, b: BasesEntry) => {
-        const valueA = this.getPropertyValue(a, property);
-        const valueB = this.getPropertyValue(b, property);
+  private getViewOptions(): StreamViewOptions {
+    const titleSource =
+      (this.config.get("titleSource") as TitleSource | undefined) ?? "fileName";
+    const showDate =
+      (this.config.get("showDate") as boolean | undefined) ?? false;
+    const dateSource =
+      (this.config.get("dateSource") as DateSource | undefined) ?? "ctime";
+    const dateFormat =
+      (this.config.get("dateFormat") as string | undefined) ??
+      DEFAULT_DATE_FORMAT;
+    const showBottomProperties =
+      (this.config.get("showBottomProperties") as boolean | undefined) ?? false;
+    const hideEmptyProperties =
+      (this.config.get("hideEmptyProperties") as boolean | undefined) ?? true;
+    const showInlineProperties =
+      (this.config.get("showInlineProperties") as boolean | undefined) ?? false;
 
-        let compareValue = 0;
-        if (valueA === null && valueB === null) {
-          compareValue = 0;
-        } else if (valueA === null) {
-          compareValue = 1; // nulls last
-        } else if (valueB === null) {
-          compareValue = -1; // nulls last
-        } else if (typeof valueA === "number" && typeof valueB === "number") {
-          compareValue = valueA - valueB;
-        } else {
-          compareValue = String(valueA).localeCompare(
-            String(valueB),
-            undefined,
-            {
-              numeric: true,
-              sensitivity: "base",
-            },
-          );
-        }
-
-        return direction === "ASC" ? compareValue : -compareValue;
-      };
-    }
-
-    // Default: sort by file title (basename) A–Z, case-insensitive, numeric-aware
-    return (a: BasesEntry, b: BasesEntry) =>
-      a.file.basename.localeCompare(b.file.basename, undefined, {
-        numeric: true,
-        sensitivity: "base",
-      });
+    return {
+      titleSource,
+      showDate,
+      dateSource,
+      dateFormat,
+      showBottomProperties,
+      hideEmptyProperties,
+      showInlineProperties,
+    };
   }
 
-  private getPropertyValue(
-    entry: BasesEntry,
-    propId: BasesPropertyId,
-  ): string | number | null {
-    try {
-      const value = entry.getValue(propId);
-      if (!value || !value.isTruthy()) return null;
-
-      // Try to get a comparable value
-      const valueObj = value as unknown;
-      if (valueObj instanceof Date) return valueObj.getTime();
-      if (typeof valueObj === "object" && valueObj && "valueOf" in valueObj) {
-        return (valueObj as { valueOf: () => string | number }).valueOf();
-      }
-      const str = value.toString();
-      return str && str.trim().length > 0 ? str : null;
-    } catch {
-      return null;
-    }
+  private getVisibleProperties(): PropertyColumn[] {
+    const order = this.config.getOrder();
+    return order.map((id) => ({
+      id,
+      displayName: this.config.getDisplayName(id),
+    }));
   }
 
   private renderReactFeed(): void {
@@ -149,12 +120,8 @@ export class FeedView extends BasesView {
       this.root = createRoot(this.containerEl);
     }
 
-    const showProperties =
-      (this.config.get("showProperties") as boolean | undefined) ?? false;
-    const multipleColumns =
-      (this.config.get("multipleColumns") as boolean | undefined) ?? false;
-    const maxCardWidth =
-      (this.config.get("maxCardWidth") as number | undefined) ?? 400;
+    const options = this.getViewOptions();
+    const properties = this.getVisibleProperties();
 
     this.root.render(
       <StrictMode>
@@ -162,9 +129,8 @@ export class FeedView extends BasesView {
           <FeedReactView
             entries={this.entries}
             scrollElement={this.scrollEl}
-            showProperties={showProperties}
-            multipleColumns={multipleColumns}
-            maxCardWidth={maxCardWidth}
+            options={options}
+            properties={properties}
             onEntryClick={(entry: BasesEntry, isModEvent: boolean) => {
               this.app.workspace
                 .openLinkText(entry.file.path, "", isModEvent)

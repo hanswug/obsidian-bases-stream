@@ -1,42 +1,32 @@
-## Obsidian Feed Bases
+# Stream for Bases
 
-<a href='https://ko-fi.com/W7W71T4JPP' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi5.png?v=6' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
+Adds an editable **Stream** view to [Obsidian Bases](https://help.obsidian.md/bases) for browsing and editing notes inline — ideal for daily streams, fleeting notes, journals, and logs.
 
-![](screenshot.png)
+Forked from [edrickleong/obsidian-feed-bases](https://github.com/edrickleong/obsidian-feed-bases).
 
-Adds a feed layout to [Obsidian Bases](https://help.obsidian.md/bases) so you can display notes with their content in an editable feed view.
+## Features
 
-- Display all notes from your bases in a scrollable feed.
-- Edits are automatically saved back to the source file.
-- Sort by modified date, created date, or name (default).
-- Click note titles to open them or use context menus for more options.
+- **Customizable card titles**: Choose between **File name**, **First heading** (with automatic fallback to a cleaned, cropped first line), **Date created**, or **None**.
+- **Opt-in date & time**: Display created or modified timestamps right in the card header with any Moment.js format (e.g. `HH:mm`, `h:mm A`, `MMM D, YYYY · HH:mm`).
+- **Bottom properties & tags**: Opt-in row-by-row footer driven directly by the native Bases **Properties** toolbar, rendering clickable tags, links, checkboxes, dates, and formulas natively.
+- **Full native sorting**: Preserves Obsidian Bases's built-in **Sort** menu (A–Z, date created, date modified, custom properties, formulas, and multi-level sort).
+- **Shrink-to-fit vertical sizing**: Compact empty states and embedded CodeMirror editors that shrink cleanly to fit inside Daily Notes without giant blank boxes.
+- **Live inline editing**: Click any card to edit directly in Obsidian's live preview editor, with changes saved automatically.
 
 ## Installation
 
-This plugin currently requires Obsidian v1.10.0 or later to work.
+Requires Obsidian **v1.10.2** or later.
 
-Obsidian v1.10.0 is currently in [Early Access](https://help.obsidian.md/early-access), so you will need a [Catalyst license](https://help.obsidian.md/catalyst) to use it.
+### Manual install
+
+1. Build the plugin (`npm install && npm run build`).
+2. Copy `main.js`, `manifest.json`, and `styles.css` into `<Vault>/.obsidian/plugins/bases-stream/`.
+3. Reload Obsidian and enable **Stream for Bases** in **Settings → Community plugins**.
 
 ### Install via BRAT
 
-1. Install the [BRAT plugin](obsidian://show-plugin?id=obsidian42-brat) under Community Plugins.
-2. Open BRAT settings and click "Add beta plugin".
-3. Enter the URL of this repository: `https://github.com/edrickleong/obsidian-feed-bases`.
-4. Under "Select a version", choose the Latest version.
-5. Click "Add plugin".
-
-### Install via Community Plugins
-
-Feed Bases is not yet available under Community Plugins. It is currently being reviewed and should hopefully be available soon.
-
-## Usage
-
-1. Create or open a Bases view.
-2. Click the view type selector and choose "Feed".
-3. Configure sorting options in the view settings.
-4. Edit notes directly in the feed by clicking on them.
-5. Any changes you make are automatically saved.
+Once published to GitHub, add the repository URL in BRAT (**Add beta plugin**).
 
 ## License
 
-This project is licensed under the MIT License.
+MIT License. Based on original work by Edrick Leong.
