@@ -13,7 +13,7 @@ export default class BasesStreamPlugin extends Plugin {
         {
           key: "titleSource",
           type: "dropdown",
-          displayName: "Card title",
+          displayName: "Post title",
           default: "smart",
           options: {
             smart: "Smart (heading, title, or quiet ID)",

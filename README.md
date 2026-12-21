@@ -3,7 +3,7 @@
 # Stream for Bases
 
 **An editable, local-first note stream for [Obsidian Bases](https://help.obsidian.md/bases).**  
-Not another cards grid — a single-column stream of full, living notes for daily logs, fleeting thoughts, and visual journals, with rendered photos, native grouping, and Smart Titles that need **zero AI**.
+Not another cards grid — no gimmicks, just a Bases view. A single-column stream of full, living posts for daily logs, fleeting thoughts, and visual journals, with rendered photos, native grouping, and Smart Titles that need **zero AI**.
 
 <p>
   <a href="https://github.com/hanswug/obsidian-bases-stream/releases/latest"><img src="https://img.shields.io/github/v/release/hanswug/obsidian-bases-stream?style=flat-square&color=7c3aed&label=release" alt="Latest release" /></a>
@@ -30,20 +30,20 @@ Other tools reach for an LLM just to summarize or title a fleeting note. **Strea
 
 | Note kind | Example | How Stream renders it |
 | :--- | :--- | :--- |
-| **Has a heading** (`#`–`######`) | `202612210112.md` starting with `## Rethinking fleeting notes…` | **Prominent card title** — duplicate heading automatically hidden at rest, editable the moment you click |
-| **Named note, no heading** | `Local-first craft.md` | **Prominent card title** — respects standard Obsidian filenames with zero extra syntax |
+| **Has a heading** (`#`–`######`) | `202612210112.md` starting with `## Rethinking fleeting notes…` | **Prominent post title** — duplicate heading automatically hidden at rest, editable the moment you click |
+| **Named note, no heading** | `Local-first craft.md` | **Prominent post title** — respects standard Obsidian filenames with zero extra syntax |
 | **Timestamp / ID / Untitled** | `202612210930.md`, `2026-12-21.md`, `Untitled 1.md` | **Quiet small ID** in the top corner — lets your fleeting thought or photo stand on its own without repeating line 1 |
 
-You can also switch **Card title** anytime to `File name`, `First heading (fallback: first line)`, `Date created`, or `None`.
+You can also switch **Post title** anytime to `File name`, `First heading (fallback: first line)`, `Date created`, or `None`.
 
 ---
 
 ## Highlights
 
-- **Rendered Markdown & Photos at Rest, Live Editor on Click** — Notes render with Obsidian's fast native preview (showing embedded photos, callouts, checklists, clickable wikilinks, and `#tags`) without spinning up a heavy editor per note. Click anywhere on a note to drop straight into Live Preview editing; changes save automatically on blur or `Esc`.
+- **Rendered Markdown & Photos at Rest, Live Editor on Click** — Posts render with Obsidian's fast native preview (showing embedded photos, callouts, checklists, clickable wikilinks, and `#tags`) without spinning up a heavy editor per post. Click anywhere on a post to drop straight into Live Preview editing; changes save automatically on blur or `Esc`.
 - **Native Bases Grouping, Sorting & Filtering** — Works seamlessly with Obsidian Bases's built-in **Group**, **Sort**, **Filter**, **Properties**, and **Search** toolbars, complete with collapsible hairline group sections and count pills.
-- **Compact Inline or Row Footers** — Display any Bases properties and tags below each note as an airy inline strip (`Compact inline`) or structured 2-column `Rows`, with native clickable tags, links, dates, checkboxes, and formulas.
-- **Tight Shrink-to-Fit Sizing** — Entries align flush with Daily Note prose when embedded and center cleanly at a comfortable reading width in standalone `.base` views, with zero dead blank lines around hidden frontmatter and compact empty states.
+- **Compact Inline or Row Footers** — Display any Bases properties and tags below each post as an airy inline strip (`Compact inline`) or structured 2-column `Rows`, with native clickable tags, links, dates, checkboxes, and formulas.
+- **Tight Shrink-to-Fit Sizing** — Posts align flush with Daily Note prose when embedded and center cleanly at a comfortable reading width in standalone `.base` views, with zero dead blank lines around hidden frontmatter and compact empty states.
 - **Light & Dark Native** — Built exclusively on Obsidian's semantic theme variables so it feels first-party in every theme.
 
 ---
@@ -60,7 +60,7 @@ Group your stream by any property (`mood`, `project`, `date`, formulas) into col
 
 ## Mobile Ready (iPhone & iPad)
 
-Because resting entries use Obsidian's lightweight Markdown preview instead of mounting an editor per note, **Stream for Bases** stays fast and native on iOS and iPadOS — complete with touch-accessible open buttons, rendered photos, and native iOS view configuration sheets:
+Because resting posts use Obsidian's lightweight Markdown preview instead of mounting an editor per note, **Stream for Bases** stays fast and native on iOS and iPadOS — complete with touch-accessible open buttons, rendered photos, and native iOS view configuration sheets:
 
 <p align="center">
   <img src="docs/stream-iphone-smart.jpg" alt="Stream for Bases on iPhone showing Smart Titles" width="31%" />
@@ -82,15 +82,15 @@ Open the view menu in any Base toolbar and click the chevron next to your Stream
 
 | Option | Description | Default |
 | :--- | :--- | :--- |
-| **Card title** | `Smart (heading, title, or quiet ID)`, `File name`, `First heading (fallback: first line)`, `Date created`, or `None` | `Smart` |
-| **Show date & time** | Display a flush-right timestamp in the card header | Off |
+| **Post title** | `Smart (heading, title, or quiet ID)`, `File name`, `First heading (fallback: first line)`, `Date created`, or `None` | `Smart` |
+| **Show date & time** | Display a flush-right timestamp in the post header | Off |
 | **Date source** | `Date created` (`ctime`) or live-updating `Date modified` (`mtime`) | `Date created` |
 | **Date & time format** | Any Moment.js format string (e.g. `h:mm A`, `MMM D, YYYY · HH:mm`) | `MMM D, YYYY · HH:mm` |
-| **Show properties & tags at bottom** | Render selected Bases properties and tags below each card | Off |
+| **Show properties & tags at bottom** | Render selected Bases properties and tags below each post | Off |
 | **Properties layout** | `Compact inline` metadata strip or 2-column `Rows` | `Compact inline` |
 | **Hide empty properties** | Omit empty properties from the footer | On |
 | **Editing mode** | `Click to edit` (lightweight preview → live editor on click) or `Always live` | `Click to edit` |
-| **Show inline editor properties** | Show Obsidian's native YAML properties widget inside each card's editor | Off |
+| **Show inline editor properties** | Show Obsidian's native YAML properties widget inside each post's editor | Off |
 
 ---
 
@@ -155,9 +155,9 @@ Then copy `main.js`, `manifest.json`, and `styles.css` into `<Vault>/.obsidian/p
 
 One small view that does its job well and stays out of your way:
 
-- **Zero clutter** — No ribbon icons, no extra commands, no startup vault scans, no background intervals, no AI, and no network requests. Just one native Bases view.
-- **Lightweight by default** — At rest, cards render through Obsidian's public `MarkdownRenderer` API, keeping large streams and mobile devices fast.
-- **Honest about internals** — Live inline editing mounts an on-demand `WorkspaceLeaf` (`MarkdownView`) when you click a card, then saves and detaches it automatically on blur or `Esc`. The optional **Show inline editor properties** toggle relies on Obsidian's `--metadata-display-editing` CSS variable and mounts the live editor immediately so you can edit YAML right away.
+- **Zero clutter** — No gimmicks, no ribbon icons, no extra commands, no startup vault scans, no background intervals, no AI, and no network requests. Just one native Bases view.
+- **Lightweight by default** — At rest, posts render through Obsidian's public `MarkdownRenderer` API, keeping large streams and mobile devices fast.
+- **Honest about internals** — Live inline editing mounts an on-demand `WorkspaceLeaf` (`MarkdownView`) when you click a post, then saves and detaches it automatically on blur or `Esc`. The optional **Show inline editor properties** toggle relies on Obsidian's `--metadata-display-editing` CSS variable and mounts the live editor immediately so you can edit YAML right away.
 
 ---
 
