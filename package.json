@@ -1,6 +1,6 @@
 {
 	"name": "bases-stream",
-	"version": "0.3.1",
+	"version": "0.3.2",
 	"description": "Adds an editable Stream view to Bases with smart post titles, timestamps, bottom properties, and compact vertical sizing.",
 	"main": "main.js",
 	"scripts": {
