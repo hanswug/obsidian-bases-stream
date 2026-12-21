@@ -13,6 +13,8 @@ export type EditMode = "clickToEdit" | "alwaysLive";
 
 export type PropertiesLayout = "compact" | "rows";
 
+export type ClampHeight = "none" | "short" | "medium" | "tall";
+
 export interface PropertyColumn {
   id: BasesPropertyId;
   displayName: string;
@@ -34,6 +36,7 @@ export interface StreamViewOptions {
   propertiesLayout: PropertiesLayout;
   hideEmptyProperties: boolean;
   editMode: EditMode;
+  clampHeight: ClampHeight;
   showInlineProperties: boolean;
 }
 

@@ -43,7 +43,7 @@ You can also switch **Post title** anytime to `File name`, `First heading (fallb
 - **Rendered Markdown & Photos at Rest, Live Editor on Click** — Posts render with Obsidian's fast native preview (showing embedded photos, callouts, checklists, clickable wikilinks, and `#tags`) without spinning up a heavy editor per post. Click anywhere on a post to drop straight into Live Preview editing; changes save automatically on blur or `Esc`.
 - **Native Bases Grouping, Sorting & Filtering** — Works seamlessly with Obsidian Bases's built-in **Group**, **Sort**, **Filter**, **Properties**, and **Search** toolbars, complete with collapsible hairline group sections and count pills.
 - **Compact Inline or Row Footers** — Display any Bases properties and tags below each post as an airy inline strip (`Compact inline`) or structured 2-column `Rows`, with native clickable tags, links, dates, checkboxes, and formulas.
-- **Tight Shrink-to-Fit Sizing** — Posts align flush with Daily Note prose when embedded and center cleanly at a comfortable reading width in standalone `.base` views, with zero dead blank lines around hidden frontmatter and compact empty states.
+- **Tight Shrink-to-Fit Sizing & Optional Clamping** — Posts align flush with Daily Note prose when embedded and center cleanly at a comfortable reading width in standalone `.base` views, with zero dead blank lines around hidden frontmatter, compact empty states, and an optional **Clamp long posts** (`Short`, `Medium`, `Tall`) fade with a `Show more` / `Show less` toggle for long entries.
 - **Light & Dark Native** — Built exclusively on Obsidian's semantic theme variables so it feels first-party in every theme.
 
 ---
@@ -90,6 +90,7 @@ Open the view menu in any Base toolbar and click the chevron next to your Stream
 | **Properties layout** | `Compact inline` metadata strip or 2-column `Rows` | `Compact inline` |
 | **Hide empty properties** | Omit empty properties from the footer | On |
 | **Editing mode** | `Click to edit` (lightweight preview → live editor on click) or `Always live` | `Click to edit` |
+| **Clamp long posts** | Softly fade tall posts (`Off`, `Short`, `Medium`, `Tall`) with a `Show more` / `Show less` toggle | `Off` |
 | **Show inline editor properties** | Show Obsidian's native YAML properties widget inside each post's editor | Off |
 
 ---

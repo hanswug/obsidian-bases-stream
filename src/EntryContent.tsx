@@ -7,7 +7,14 @@ import {
   WorkspaceLeaf,
 } from "obsidian";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { StreamViewOptions } from "./types";
+import { ClampHeight, StreamViewOptions } from "./types";
+
+const CLAMP_HEIGHT_PX: Record<ClampHeight, number | null> = {
+  none: null,
+  short: 160,
+  medium: 280,
+  tall: 440,
+};
 import { preparePreviewMarkdown } from "./utils/entry-helpers";
 
 export interface EntryContentProps {
@@ -56,6 +63,7 @@ export const EntryContent: React.FC<EntryContentProps> = ({
       stripLeadingHeading={
         options.titleSource === "firstHeader" || options.titleSource === "smart"
       }
+      clampHeight={options.clampHeight}
       onEnterEdit={onEnterEdit}
     />
   );
@@ -65,6 +73,7 @@ interface MarkdownPreviewBodyProps {
   app: App;
   file: TFile;
   stripLeadingHeading: boolean;
+  clampHeight: ClampHeight;
   onEnterEdit: () => void;
 }
 
@@ -72,6 +81,7 @@ const MarkdownPreviewBody: React.FC<MarkdownPreviewBodyProps> = ({
   app,
   file,
   stripLeadingHeading,
+  clampHeight,
   onEnterEdit,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -79,6 +89,23 @@ const MarkdownPreviewBody: React.FC<MarkdownPreviewBodyProps> = ({
     isEmpty: boolean;
     headingOnly: boolean;
   }>({ isEmpty: false, headingOnly: false });
+  const [expanded, setExpanded] = useState(false);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+
+  const maxHeightPx = CLAMP_HEIGHT_PX[clampHeight];
+
+  useEffect(() => {
+    setExpanded(false);
+  }, [clampHeight, file.path]);
+
+  const measureOverflow = useCallback(() => {
+    const el = containerRef.current;
+    if (!el || maxHeightPx === null) {
+      setIsOverflowing(false);
+      return;
+    }
+    setIsOverflowing(el.scrollHeight > maxHeightPx + 8);
+  }, [maxHeightPx]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -112,6 +139,9 @@ const MarkdownPreviewBody: React.FC<MarkdownPreviewBodyProps> = ({
 
         setRenderState({ isEmpty: false, headingOnly: false });
         await MarkdownRenderer.render(app, markdown, el, file.path, component);
+        if (!cancelled) {
+          window.requestAnimationFrame(measureOverflow);
+        }
       } catch (err) {
         if (!cancelled) {
           console.error("Failed to render stream preview:", file.path, err);
@@ -133,7 +163,26 @@ const MarkdownPreviewBody: React.FC<MarkdownPreviewBodyProps> = ({
       component?.unload();
       el.empty();
     };
-  }, [app, file, stripLeadingHeading]);
+  }, [app, file, stripLeadingHeading, measureOverflow]);
+
+  // Re-check overflow when images load or container width changes
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || maxHeightPx === null) {
+      setIsOverflowing(false);
+      return;
+    }
+
+    measureOverflow();
+    const observer = new ResizeObserver(() => {
+      measureOverflow();
+    });
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [maxHeightPx, measureOverflow, renderState.isEmpty]);
 
   const handleClick = (evt: React.MouseEvent<HTMLDivElement>) => {
     const target = evt.target as HTMLElement | null;
@@ -213,6 +262,9 @@ const MarkdownPreviewBody: React.FC<MarkdownPreviewBodyProps> = ({
     });
   };
 
+  const isClamped = maxHeightPx !== null && isOverflowing && !expanded;
+  const showClampToggle = maxHeightPx !== null && isOverflowing;
+
   return (
     <div
       className="bases-feed-entry-preview markdown-rendered"
@@ -224,9 +276,29 @@ const MarkdownPreviewBody: React.FC<MarkdownPreviewBodyProps> = ({
         className={
           renderState.isEmpty || renderState.headingOnly
             ? "bases-feed-preview-body is-hidden"
-            : "bases-feed-preview-body"
+            : isClamped
+              ? "bases-feed-preview-body is-clamped"
+              : "bases-feed-preview-body"
+        }
+        style={
+          isClamped
+            ? ({ "--stream-clamp-height": `${maxHeightPx}px` } as React.CSSProperties)
+            : undefined
         }
       />
+      {showClampToggle && (
+        <button
+          type="button"
+          className="bases-feed-clamp-toggle"
+          onClick={(evt) => {
+            evt.preventDefault();
+            evt.stopPropagation();
+            setExpanded((prev) => !prev);
+          }}
+        >
+          {expanded ? "Show less" : "Show more"}
+        </button>
+      )}
       {renderState.isEmpty && (
         <div className="bases-feed-empty-note-placeholder">
           Empty note — click to write…

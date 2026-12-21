@@ -1,6 +1,6 @@
 {
 	"name": "bases-stream",
-	"version": "0.2.1",
+	"version": "0.3.0",
 	"description": "Adds an editable Stream view to Obsidian Bases.",
 	"main": "main.js",
 	"scripts": {

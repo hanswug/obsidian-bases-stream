@@ -87,6 +87,21 @@ export default class BasesStreamPlugin extends Plugin {
           },
         },
         {
+          key: "clampHeight",
+          type: "dropdown",
+          displayName: "Clamp long posts",
+          default: "none",
+          options: {
+            none: "Off",
+            short: "Short",
+            medium: "Medium",
+            tall: "Tall",
+          },
+          shouldHide: () =>
+            config.get("editMode") === "alwaysLive" ||
+            Boolean(config.get("showInlineProperties")),
+        },
+        {
           key: "showInlineProperties",
           type: "toggle",
           displayName: "Show inline editor properties",

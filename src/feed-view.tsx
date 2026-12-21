@@ -8,6 +8,7 @@ import { createRoot, Root } from "react-dom/client";
 import { FeedReactView } from "./FeedReactView";
 import { AppContext } from "./context";
 import {
+  ClampHeight,
   DateSource,
   EditMode,
   PropertiesLayout,
@@ -124,6 +125,8 @@ export class StreamView extends BasesView {
       (this.config.get("hideEmptyProperties") as boolean | undefined) ?? true;
     const editMode =
       (this.config.get("editMode") as EditMode | undefined) ?? "clickToEdit";
+    const clampHeight =
+      (this.config.get("clampHeight") as ClampHeight | undefined) ?? "none";
     const showInlineProperties =
       (this.config.get("showInlineProperties") as boolean | undefined) ?? false;
 
@@ -136,6 +139,7 @@ export class StreamView extends BasesView {
       propertiesLayout,
       hideEmptyProperties,
       editMode,
+      clampHeight,
       showInlineProperties,
     };
   }

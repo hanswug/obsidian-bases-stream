@@ -367,6 +367,44 @@
   display: none;
 }
 
+.bases-feed-preview-body.is-clamped {
+  max-height: var(--stream-clamp-height, 280px);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 calc(100% - 44px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 calc(100% - 44px),
+    transparent 100%
+  );
+}
+
+.bases-feed-clamp-toggle {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 6px;
+  padding: 0 !important;
+  height: auto !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+.bases-feed-clamp-toggle:hover {
+  background: transparent !important;
+  color: var(--interactive-accent);
+}
+
 .bases-feed-preview-body > :first-child {
   margin-top: 0 !important;
 }
