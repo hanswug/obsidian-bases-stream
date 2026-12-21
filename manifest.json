@@ -1,7 +1,7 @@
 {
 	"id": "bases-stream",
 	"name": "Stream for Bases",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"minAppVersion": "1.10.2",
 	"description": "Adds an editable Stream view to Obsidian Bases with customizable card titles, timestamps, bottom property rows, and compact vertical sizing.",
 	"author": "hanswug",

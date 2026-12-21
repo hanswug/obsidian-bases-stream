@@ -100,6 +100,79 @@ export function getCachedFirstHeading(app: App, file: TFile): string | null {
 }
 
 /**
+ * Returns true if a filename looks like an auto-generated ID, date/timestamp,
+ * or default "Untitled" name rather than an authored note title.
+ */
+export function isQuietFileName(basename: string): boolean {
+  const trimmed = basename.trim();
+  if (!trimmed) return true;
+  if (/^Untitled(\s+\d+)?$/i.test(trimmed)) return true;
+  if (/^[\d\s._-]+$/.test(trimmed)) return true;
+  if (/^\d{4}[-._]?\d{2}[-._]?\d{2}[T\s_-]?\d{0,6}([-._:]\d{2})*$/i.test(trimmed)) {
+    return true;
+  }
+  return false;
+}
+
+export interface SmartTitleResult {
+  text: string;
+  isQuiet: boolean;
+}
+
+/**
+ * Synchronously resolve a Smart card title using Obsidian's metadata cache:
+ * 1. First heading (prominent)
+ * 2. Meaningful filename (prominent)
+ * 3. Timestamp / ID / Untitled filename (small & muted, noot-style)
+ */
+export function getCachedSmartTitle(app: App, file: TFile): SmartTitleResult {
+  const cachedHeading = getCachedFirstHeading(app, file);
+  if (cachedHeading) {
+    return { text: cachedHeading, isQuiet: false };
+  }
+  return {
+    text: file.basename,
+    isQuiet: isQuietFileName(file.basename),
+  };
+}
+
+/**
+ * Resolve a Smart card title, reading the file if metadataCache hasn't indexed a heading yet.
+ */
+export async function resolveSmartTitle(
+  app: App,
+  file: TFile,
+): Promise<SmartTitleResult> {
+  const cachedHeading = getCachedFirstHeading(app, file);
+  if (cachedHeading) {
+    return { text: cachedHeading, isQuiet: false };
+  }
+
+  try {
+    const raw = await app.vault.cachedRead(file);
+    const body = stripFrontmatter(raw);
+    for (const line of body.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (trimmed.length === 0) continue;
+      if (/^#{1,6}\s+\S/.test(trimmed)) {
+        const cleaned = cleanMarkdownLine(trimmed);
+        if (cleaned.length > 0) {
+          return { text: cleaned, isQuiet: false };
+        }
+      }
+      break;
+    }
+  } catch (err) {
+    console.error("Failed to read file for smart title:", file.path, err);
+  }
+
+  return {
+    text: file.basename,
+    isQuiet: isQuietFileName(file.basename),
+  };
+}
+
+/**
  * Resolve the first heading or fallback to the cropped first non-empty body line.
  * Falls back to the file basename if the note has no body text.
  */

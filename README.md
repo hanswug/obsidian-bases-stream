@@ -1,54 +1,97 @@
+<div align="center">
+
 # Stream for Bases
 
-Adds an editable **Stream** view to [Obsidian Bases](https://help.obsidian.md/bases) for browsing, grouping, filtering, sorting, and editing notes inline — ideal for daily streams, fleeting notes, journals, and logs.
+**An editable, local-first card stream for [Obsidian Bases](https://help.obsidian.md/bases).**  
+Built for daily streams, fleeting notes, visual journals, and logs — with rendered photos, native grouping, and Smart Titles that need **zero AI**.
 
-![Stream for Bases embedded in a Daily Note](docs/stream-daily-note.png)
+<p>
+  <a href="https://github.com/hanswug/obsidian-bases-stream/releases/latest"><img src="https://img.shields.io/github/v/release/hanswug/obsidian-bases-stream?style=flat-square&color=7c3aed&label=release" alt="Latest release" /></a>
+  <img src="https://img.shields.io/badge/Obsidian-1.10.2%2B-483699?style=flat-square" alt="Obsidian 1.10.2+" />
+  <img src="https://img.shields.io/badge/AI-none%20%C2%B7%20100%25%20local-2ea043?style=flat-square" alt="Zero AI, 100% local" />
+  <img src="https://img.shields.io/badge/license-MIT-6b7280?style=flat-square" alt="MIT License" />
+</p>
 
-## Features
+<br />
 
-- **Fast click-to-edit (plus Always live mode)** — Renders crisp, lightweight Obsidian Markdown previews at rest (fast on large streams and mobile, with clickable links and tags), then seamlessly mounts a live CodeMirror editor on click and saves automatically on blur or `Esc`.
-- **Customizable card titles without duplication** — Choose **File name**, **First heading** (with automatic fallback to a cleaned, cropped first line that updates live as you edit, while hiding the duplicate leading heading at rest), **Date created**, or **None** (with a subtle hover-only `↗` open-note button).
-- **Opt-in date & time** — Display created or live-updating modified timestamps flush-aligned in the card header with any Moment.js format (e.g. `h:mm A`, `HH:mm`, `MMM D, YYYY · HH:mm`).
-- **Bottom properties & tags** — Opt-in footer driven directly by the native Bases **Properties** toolbar, available in **Compact inline** or structured **Rows** layouts, rendering clickable tags, wikilinks, URLs, checkboxes, dates, and formulas natively.
-- **Full native Bases Sort, Filter & Group** — Preserves Obsidian Bases's built-in **Sort**, **Filter**, **Search**, and **Group** toolbars, complete with collapsible group sections and entry count pills.
-- **Tight shrink-to-fit vertical sizing** — Cards align flush with Daily Note prose when embedded (and center comfortably when opened standalone), with compact empty states and zero dead blank lines around hidden frontmatter.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/stream-daily-note-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/stream-daily-note-light.png" />
+  <img src="docs/stream-daily-note-dark.png" alt="Stream for Bases embedded in a Daily Note with Smart Titles, rendered photos, timestamps, and compact properties" width="100%" />
+</picture>
 
-## Native Grouping & Light/Dark Support
+</div>
 
-Use the native Bases **Group** toolbar to organize your stream into collapsible sections (shown here in Light mode grouped by `mood`):
+---
 
-![Stream for Bases grouped by property in Light mode](docs/stream-grouped.png)
+## Smart Titles — No AI Required
+
+Other tools reach for an LLM just to summarize or title a fleeting note. **Stream for Bases** solves it with pure local typography — instant, deterministic, offline, and zero echo:
+
+| Note kind | Example | How Stream renders it |
+| :--- | :--- | :--- |
+| **Has a heading** (`#`–`######`) | `202612210112.md` starting with `## Rethinking fleeting notes…` | **Prominent card title** — duplicate heading automatically hidden at rest, editable the moment you click |
+| **Named note, no heading** | `Local-first craft.md` | **Prominent card title** — respects standard Obsidian filenames with zero extra syntax |
+| **Timestamp / ID / Untitled** | `202612210930.md`, `2026-12-21.md`, `Untitled 1.md` | **Quiet small ID** in the top corner — lets your fleeting thought or photo stand on its own without repeating line 1 |
+
+You can also switch **Card title** anytime to `File name`, `First heading (fallback: first line)`, `Date created`, or `None`.
+
+---
+
+## Highlights
+
+- **Rendered Markdown & Photos at Rest, Live Editor on Click** — Cards render with Obsidian's fast native preview (showing embedded photos, callouts, checklists, clickable wikilinks, and `#tags`) without spinning up a heavy editor per card. Click anywhere on a card to drop straight into Live Preview editing; changes save automatically on blur or `Esc`.
+- **Native Bases Grouping, Sorting & Filtering** — Works seamlessly with Obsidian Bases's built-in **Group**, **Sort**, **Filter**, **Properties**, and **Search** toolbars, complete with collapsible hairline group sections and count pills.
+- **Compact Inline or Row Footers** — Display any Bases properties and tags below each card as an airy inline strip (`Compact inline`) or structured 2-column `Rows`, with native clickable tags, links, dates, checkboxes, and formulas.
+- **Tight Shrink-to-Fit Sizing** — Cards align flush with Daily Note prose when embedded and center cleanly at a comfortable reading width in standalone `.base` views, with zero dead blank lines around hidden frontmatter and compact empty states.
+- **Light & Dark Native** — Built exclusively on Obsidian's semantic theme variables so it feels first-party in every theme.
+
+---
+
+## Native Grouping & Visual Captures
+
+Group your stream by any property (`mood`, `project`, `date`, formulas) into collapsible sections — works identically in Dark and Light themes:
+
+<p align="center">
+  <img src="docs/stream-grouped.png" alt="Stream for Bases grouped by mood in Light mode with Smart Titles and an embedded photo" width="100%" />
+</p>
+
+---
 
 ## View Options
 
-Open the view selector in any Base toolbar and click the chevron next to your Stream view to configure it:
+Open the view menu in any Base toolbar and click the chevron next to your Stream view:
 
-![Stream for Bases view configuration options](docs/stream-options.png)
+<p align="center">
+  <img src="docs/stream-options.png" alt="Stream for Bases Configure view options panel" width="100%" />
+</p>
 
 | Option | Description | Default |
-| --- | --- | --- |
-| **Card title** | `File name`, `First heading (fallback: first line)`, `Date created`, or `None` | `File name` |
-| **Show date & time** | Display a timestamp badge in the card header | Off |
-| **Date source** | `Date created` (`ctime`) or `Date modified` (`mtime`) | `Date created` |
-| **Date & time format** | Moment.js format string (e.g. `h:mm A`, `MMM D, YYYY · HH:mm`) | `MMM D, YYYY · HH:mm` |
+| :--- | :--- | :--- |
+| **Card title** | `Smart (heading, title, or quiet ID)`, `File name`, `First heading (fallback: first line)`, `Date created`, or `None` | `Smart` |
+| **Show date & time** | Display a flush-right timestamp in the card header | Off |
+| **Date source** | `Date created` (`ctime`) or live-updating `Date modified` (`mtime`) | `Date created` |
+| **Date & time format** | Any Moment.js format string (e.g. `h:mm A`, `MMM D, YYYY · HH:mm`) | `MMM D, YYYY · HH:mm` |
 | **Show properties & tags at bottom** | Render selected Bases properties and tags below each card | Off |
 | **Properties layout** | `Compact inline` metadata strip or 2-column `Rows` | `Compact inline` |
-| **Hide empty properties** | Omit empty property rows from the bottom footer | On |
+| **Hide empty properties** | Omit empty properties from the footer | On |
 | **Editing mode** | `Click to edit` (lightweight preview → live editor on click) or `Always live` | `Click to edit` |
-| **Show inline editor properties** | Show Obsidian's native YAML properties block inside each card's editor | Off |
+| **Show inline editor properties** | Show Obsidian's native YAML properties widget inside each card's editor | Off |
 
-## Example: Embedded in a Daily Note
+---
+
+## Quick Example: Embedded in a Daily Note
 
 ````markdown
 ```base
 filters:
   and:
     - file.inFolder("00 – Stream")
-    - file.name.startsWith("20261221")
+    - file.ext == "md"
 views:
   - type: stream
     name: Today's Stream
-    titleSource: firstHeader
+    titleSource: smart
     showDate: true
     dateSource: ctime
     dateFormat: "h:mm A"
@@ -67,6 +110,8 @@ views:
 ```
 ````
 
+---
+
 ## Installation
 
 Requires Obsidian **v1.10.2** or later with the **Bases** core plugin enabled.
@@ -74,10 +119,10 @@ Requires Obsidian **v1.10.2** or later with the **Bases** core plugin enabled.
 ### From GitHub Releases
 
 1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/hanswug/obsidian-bases-stream/releases/latest).
-2. Place them in `<Vault>/.obsidian/plugins/bases-stream/`.
+2. Copy them into `<Vault>/.obsidian/plugins/bases-stream/`.
 3. Reload Obsidian and enable **Stream for Bases** in **Settings → Community plugins**.
 
-### Install via BRAT
+### Via BRAT
 
 Add `https://github.com/hanswug/obsidian-bases-stream` in [BRAT](https://github.com/TfTHacker/obsidian42-brat) (**Add beta plugin**).
 
@@ -90,6 +135,8 @@ npm run build
 
 Then copy `main.js`, `manifest.json`, and `styles.css` into `<Vault>/.obsidian/plugins/bases-stream/`.
 
+---
+
 ## Credits & License
 
-MIT License. Forked from [edrickleong/obsidian-feed-bases](https://github.com/edrickleong/obsidian-feed-bases).
+MIT License. Originally forked from [edrickleong/obsidian-feed-bases](https://github.com/edrickleong/obsidian-feed-bases).

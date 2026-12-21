@@ -1,6 +1,11 @@
 import { BasesEntry, BasesPropertyId, Value } from "obsidian";
 
-export type TitleSource = "fileName" | "firstHeader" | "dateCreated" | "none";
+export type TitleSource =
+  | "smart"
+  | "fileName"
+  | "firstHeader"
+  | "dateCreated"
+  | "none";
 
 export type DateSource = "ctime" | "mtime";
 

@@ -14,8 +14,9 @@ export default class BasesStreamPlugin extends Plugin {
           key: "titleSource",
           type: "dropdown",
           displayName: "Card title",
-          default: "fileName",
+          default: "smart",
           options: {
+            smart: "Smart (heading, title, or quiet ID)",
             fileName: "File name",
             firstHeader: "First heading (fallback: first line)",
             dateCreated: "Date created",

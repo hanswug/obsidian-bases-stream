@@ -213,7 +213,8 @@
   margin-bottom: 8px;
 }
 
-.bases-feed-entry-header.is-date-only {
+.bases-feed-entry-header.is-date-only,
+.bases-feed-entry-header.is-quiet-header {
   align-items: center;
   margin-bottom: 6px;
 }
@@ -237,12 +238,34 @@
   text-decoration: none;
 }
 
+/* Smart Title quiet fallback for unheaded timestamp/ID/Untitled notes */
+.bases-feed-entry-title.is-quiet {
+  font-size: var(--font-ui-smaller);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.bases-feed-entry:hover .bases-feed-entry-title.is-quiet {
+  color: var(--text-muted);
+}
+
+.bases-feed-entry-title.is-quiet:hover {
+  color: var(--interactive-accent);
+}
+
 .bases-feed-entry-meta {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
   padding-top: 2px;
+}
+
+.bases-feed-entry-header.is-quiet-header .bases-feed-entry-meta {
+  padding-top: 0;
 }
 
 .bases-feed-entry-header.is-date-only .bases-feed-entry-meta {
@@ -375,6 +398,17 @@
 
 .bases-feed-preview-body pre {
   margin-block: 0.55em;
+}
+
+.bases-feed-preview-body img,
+.bases-feed-entry-editor img {
+  display: block;
+  max-width: 100%;
+  max-height: 380px;
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  object-fit: cover;
 }
 
 .bases-feed-empty-note-placeholder {

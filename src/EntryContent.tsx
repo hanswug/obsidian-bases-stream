@@ -53,7 +53,9 @@ export const EntryContent: React.FC<EntryContentProps> = ({
     <MarkdownPreviewBody
       app={app}
       file={file}
-      stripLeadingHeading={options.titleSource === "firstHeader"}
+      stripLeadingHeading={
+        options.titleSource === "firstHeader" || options.titleSource === "smart"
+      }
       onEnterEdit={onEnterEdit}
     />
   );
@@ -216,8 +218,6 @@ const MarkdownPreviewBody: React.FC<MarkdownPreviewBodyProps> = ({
       className="bases-feed-entry-preview markdown-rendered"
       onClick={handleClick}
       onMouseOver={handleMouseOver}
-      role="region"
-      aria-label="Click to edit note"
     >
       <div
         ref={containerRef}

@@ -107,7 +107,7 @@ export class StreamView extends BasesView {
 
   private getViewOptions(): StreamViewOptions {
     const titleSource =
-      (this.config.get("titleSource") as TitleSource | undefined) ?? "fileName";
+      (this.config.get("titleSource") as TitleSource | undefined) ?? "smart";
     const showDate =
       (this.config.get("showDate") as boolean | undefined) ?? false;
     const dateSource =

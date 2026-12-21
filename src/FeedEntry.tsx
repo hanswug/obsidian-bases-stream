@@ -5,8 +5,10 @@ import { PropertyColumn, StreamViewOptions } from "./types";
 import {
   formatEntryDate,
   getCachedFirstHeading,
+  getCachedSmartTitle,
   isEmptyBasesValue,
   resolveFirstHeaderOrLine,
+  resolveSmartTitle,
   safeGetEntryValue,
 } from "./utils/entry-helpers";
 
@@ -88,14 +90,26 @@ export const FeedEntry: React.FC<FeedEntryProps> = ({
   const blurTimerRef = useRef<number | null>(null);
   const [isEditing, setIsEditing] = useState(false);
 
-  const [resolvedTitle, setResolvedTitle] = useState<string>(() => {
+  const [titleState, setTitleState] = useState<{
+    text: string;
+    isQuiet: boolean;
+  }>(() => {
+    if (options.titleSource === "smart") {
+      return getCachedSmartTitle(app, entry.file);
+    }
     if (options.titleSource === "firstHeader") {
-      return getCachedFirstHeading(app, entry.file) ?? entry.file.basename;
+      return {
+        text: getCachedFirstHeading(app, entry.file) ?? entry.file.basename,
+        isQuiet: false,
+      };
     }
     if (options.titleSource === "dateCreated") {
-      return formatEntryDate(entry.file, "ctime", options.dateFormat);
+      return {
+        text: formatEntryDate(entry.file, "ctime", options.dateFormat),
+        isQuiet: false,
+      };
     }
-    return entry.file.basename;
+    return { text: entry.file.basename, isQuiet: false };
   });
 
   // Resolve title dynamically when titleSource, file, or dateFormat changes
@@ -103,23 +117,34 @@ export const FeedEntry: React.FC<FeedEntryProps> = ({
     if (options.titleSource === "none") return;
 
     if (options.titleSource === "fileName") {
-      setResolvedTitle(entry.file.basename);
+      setTitleState({ text: entry.file.basename, isQuiet: false });
       return;
     }
 
     if (options.titleSource === "dateCreated") {
-      setResolvedTitle(formatEntryDate(entry.file, "ctime", options.dateFormat));
+      setTitleState({
+        text: formatEntryDate(entry.file, "ctime", options.dateFormat),
+        isQuiet: false,
+      });
       return;
     }
 
-    // options.titleSource === "firstHeader"
+    // options.titleSource === "smart" or "firstHeader"
     let cancelled = false;
     const refresh = () => {
-      void resolveFirstHeaderOrLine(app, entry.file).then((title) => {
-        if (!cancelled) {
-          setResolvedTitle(title);
-        }
-      });
+      if (options.titleSource === "smart") {
+        void resolveSmartTitle(app, entry.file).then((result) => {
+          if (!cancelled) {
+            setTitleState(result);
+          }
+        });
+      } else {
+        void resolveFirstHeaderOrLine(app, entry.file).then((title) => {
+          if (!cancelled) {
+            setTitleState({ text: title, isQuiet: false });
+          }
+        });
+      }
     };
 
     refresh();
@@ -297,19 +322,25 @@ export const FeedEntry: React.FC<FeedEntryProps> = ({
       {hasHeader ? (
         <div
           className={
-            showTitle
-              ? "bases-feed-entry-header"
-              : "bases-feed-entry-header is-date-only"
+            !showTitle
+              ? "bases-feed-entry-header is-date-only"
+              : titleState.isQuiet
+                ? "bases-feed-entry-header is-quiet-header"
+                : "bases-feed-entry-header"
           }
         >
           {showTitle && (
             <a
-              className="bases-feed-entry-title"
+              className={
+                titleState.isQuiet
+                  ? "bases-feed-entry-title is-quiet"
+                  : "bases-feed-entry-title"
+              }
               onClick={handleOpenClick}
               onMouseEnter={handleHover}
               href="#"
             >
-              {resolvedTitle}
+              {titleState.text}
             </a>
           )}
           <div className="bases-feed-entry-meta">
