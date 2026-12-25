@@ -1,7 +1,7 @@
 {
 	"name": "bases-stream",
-	"version": "0.3.2",
-	"description": "Adds an editable Stream view to Bases with smart post titles, timestamps, bottom properties, and compact vertical sizing.",
+	"version": "0.3.3",
+	"description": "Read and edit the full content of matching notes inside Bases as a scrollable feed, with smart titles, timestamps, grouping, and bottom properties.",
 	"main": "main.js",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",

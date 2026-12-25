@@ -1,9 +1,9 @@
 {
 	"id": "bases-stream",
 	"name": "Stream for Bases",
-	"version": "0.3.2",
+	"version": "0.3.3",
 	"minAppVersion": "1.10.2",
-	"description": "Adds an editable Stream view to Bases with smart post titles, timestamps, bottom properties, and compact vertical sizing.",
+	"description": "Read and edit the full content of matching notes inside Bases as a scrollable feed, with smart titles, timestamps, grouping, and bottom properties.",
 	"author": "hanswug",
 	"authorUrl": "https://github.com/hanswug",
 	"isDesktopOnly": false
